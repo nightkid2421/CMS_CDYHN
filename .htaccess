@@ -1,0 +1,18 @@
+# ============================================================
+# BẢO MẬT — Chặn truy cập trực tiếp vào thư mục gốc
+# ============================================================
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Chuyển mọi request vào public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Chặn truy cập file nhạy cảm
+<FilesMatch "^\.env|\.git|composer\.(json|lock)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# Chặn truy cập thư mục
+Options -Indexes

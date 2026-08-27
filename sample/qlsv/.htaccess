@@ -1,0 +1,34 @@
+RewriteEngine On
+
+# 1. Chuyển hướng HTTP sang HTTPS (Giữ nguyên)
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# 2. Chặn xem danh sách file (Giữ nguyên)
+Options -Indexes
+
+# ===================================================================
+# 3. GIẤU ĐUÔI .PHP (ĐÃ SỬA: LOẠI TRỪ API.PHP)
+# ===================================================================
+
+# Điều kiện 1: Không phải là thư mục
+RewriteCond %{REQUEST_FILENAME} !-d
+# Điều kiện 2: File .php tồn tại
+RewriteCond %{REQUEST_FILENAME}.php -f
+# Điều kiện 3: KHÔNG áp dụng cho api.php (QUAN TRỌNG !!!)
+RewriteCond %{REQUEST_URI} !^/api\.php$
+RewriteRule ^(.+?)/?$ $1.php [L]
+
+# Redirect file.php -> file (bỏ đuôi) để đẹp link
+# NHƯNG: Không redirect nếu là api.php
+RewriteCond %{THE_REQUEST} \s/+(.*?/)?(?:index)?(.*?)\.php[\s?] [NC]
+RewriteCond %{REQUEST_URI} !^/api\.php$ [NC] 
+RewriteRule ^ /%1%2 [R=302,L,NE]
+
+# ===================================================================
+
+# 4. Chặn truy cập trực tiếp vào file nhạy cảm
+<FilesMatch "^(db|test_db|config)\.php$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

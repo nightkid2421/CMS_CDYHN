@@ -1,0 +1,78 @@
+﻿TRƯỜNG CAO ĐẲNG Y HÀ NỘIBAN DỰ ÁN PHẦN MỀM CMS
+---------------
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAMĐộc lập - Tự do - Hạnh phúc
+_________________
+Hà Nội, ngày 24 tháng 7 năm 2026
+BÁO CÁO
+Tổng hợp chi tiết nghiệp vụ các phòng ban phục vụ xây dựng hệ thống CMS
+I. PHÒNG TỔ CHỨC HÀNH CHÍNH - NHÂN SỰ (HCNS)
+Phòng Tổ chức Hành chính - Nhân sự là đơn vị đầu mối chịu trách nhiệm toàn bộ các nghiệp vụ liên quan đến nhân sự, hạ tầng hành chính và các quyết định pháp lý của nhà trường.
+1. Công việc và nghiệp vụ chính
+• - Quản lý hồ sơ nhân sự:  Quản lý thông tin cá nhân, bằng cấp, chứng chỉ hành nghề, chức vụ của giảng viên cơ hữu, giảng viên thỉnh giảng và cán bộ nhân viên.
+• - Quản lý hợp đồng và quyết định:  Theo dõi các loại hợp đồng lao động, thời hạn hợp đồng, lịch sử nâng lương, luân chuyển công tác, khen thưởng, kỷ luật và quyết định thôi việc.
+• - Tính lương và chế độ đãi ngộ:  Thực hiện chấm công, quản lý ngày phép, chế độ cơm dưỡng, phụ cấp đứng lớp, phụ cấp thâm niên và tổng hợp bảng lương hàng tháng chuyển sang phòng Tài chính - Kế toán.
+• - Quản lý công văn đến và đi (Nghiệp vụ trọng tâm):  Tiếp nhận, phân phối công văn đến; đăng ký, cấp số công văn đi tự động theo định dạng quy chuẩn của trường (ví dụ: [Số]/LĐXH-CVĐI-[Năm]); quét đính kèm bản mềm để lưu trữ và tìm kiếm.
+2. Hiện trạng nghiệp vụ
+Hồ sơ cán bộ nhân viên hiện quản lý phân tán bằng file Excel và hồ sơ giấy. Cấp số công văn thực hiện bằng sổ tay hoặc file Excel dùng chung, dễ dẫn đến hiện tượng trùng số, nhảy số hoặc không tìm lại được bản scan gốc khi cần đối chiếu.
+3. Yêu cầu tính năng trên hệ thống CMS
+• - Quản lý cán bộ:  Cung cấp đầy đủ tính năng CRUD cán bộ giảng viên, phân loại giảng viên (cơ hữu/thỉnh giảng), gán tổ bộ môn và cảnh báo hợp đồng sắp hết hạn trước 30 ngày.
+• - Quản lý công văn đi/đến:  Hỗ trợ sổ công văn đi/đến điện tử, cho phép tải lên tệp tin đính kèm (PDF/ảnh), tự động nhảy số công văn đi theo quy tắc cấu hình, tìm kiếm nhanh theo trích yếu và ngày ban hành.
+• - Báo cáo nhân sự:  Thống kê cơ cấu nhân sự theo trình độ học vấn (Tiến sĩ, Thạc sĩ, Bác sĩ chuyên khoa), danh sách giáo viên đủ điều kiện đứng lớp để đồng bộ sang phòng Đào tạo.
+II. PHÒNG HỌC SINH - SINH VIÊN (HSSV)
+Phòng Học sinh - Sinh viên là đơn vị quản trị thông tin học vụ hành chính, rèn luyện và thực thi các chế độ chính sách đối với người học trong suốt quá trình đào tạo.
+1. Công việc và nghiệp vụ chính
+• - Quản lý hồ sơ nhập học:  Tiếp nhận và kiểm tra checklist hồ sơ gốc khi sinh viên nhập học (Học bạ, Bằng tốt nghiệp, Giấy khai sinh, Giấy tờ ưu tiên).
+• - Quản lý biến động sinh viên:  Tiếp nhận đơn xin bảo lưu, thôi học, chuyển lớp, chuyển ngành. Phối hợp với phòng Đào tạo và phòng Kế toán để thực hiện quy trình trình duyệt quyết định.
+• - Theo dõi rèn luyện và kỷ luật:  Đánh giá điểm rèn luyện định kỳ, ghi nhận vi phạm kỷ luật (vắng học nhiều, thi cử gian lận, vi phạm nội quy nội trú) và lưu vết vào học bạ điện tử.
+• - Thực hiện chính sách, học bổng:  Xác nhận sinh viên để làm thủ tục miễn giảm 70% học phí (chính sách nhà nước cho nhóm ngành Y tế) hoặc miễn 100% học phí (học bổng phân hiệu Bắc Ninh).
+2. Hiện trạng nghiệp vụ
+Danh sách hàng nghìn sinh viên được quản lý bằng Excel. Việc tra cứu hồ sơ khi sinh viên xin rút hoặc bảo lưu rất mất thời gian do phải lục tìm hồ sơ giấy và đối chiếu chéo nhiều sổ sách thủ công.
+3. Yêu cầu tính năng trên hệ thống CMS
+• - Hồ sơ sinh viên điện tử:  Mỗi sinh viên có một mã duy nhất (MSSV), quản lý thông tin từ lúc nhập học đến khi tốt nghiệp, lưu vết lịch sử học tập và biến động.
+• - Quản lý trạng thái học vụ:  Đồng bộ tự động trạng thái học vụ sinh viên (Đang học, Bảo lưu, Đình chỉ, Tốt nghiệp, Thôi học) sang module Đào tạo và Kế toán.
+• - Quy trình phê duyệt bảo lưu/thôi học:  Thiết lập quy trình liên phòng ban trên phần mềm: Chuyên viên HSSV tiếp nhận đơn -> Phòng Đào tạo kiểm tra điều kiện học vụ -> Phòng Kế toán chốt công nợ -> BGH duyệt.
+III. PHÒNG ĐÀO TẠO
+Phòng Đào tạo là đơn vị quản trị chuyên môn, chịu trách nhiệm xây dựng chương trình, tổ chức giảng dạy, đánh giá kết quả học tập và công nhận tốt nghiệp.
+1. Công việc và nghiệp vụ chính
+• - Quản lý chương trình khung:  Cấu hình danh mục ngành học, danh sách môn học, số tín chỉ/đơn vị học trình.
+• - Lên kế hoạch và xếp thời khóa biểu:  Thiết lập kế hoạch giảng dạy, xếp lịch học, xếp phòng học lý thuyết và thực hành, phân công giảng viên giảng dạy (từ danh sách phòng HCNS cung cấp).
+• - Quản lý và khóa điểm:  Tiếp nhận bảng điểm từ giảng viên, nhập điểm thành phần (hệ số 1, hệ số 2) và điểm thi kết thúc môn. Thực hiện khóa sổ điểm sau thời hạn quy định để bảo mật dữ liệu.
+• - Xét điều kiện thi và tốt nghiệp:  Tính toán điểm trung bình tích lũy (GPA), tự động lọc sinh viên nợ môn, cảnh báo học vụ, xét đủ điều kiện thi tốt nghiệp và xét tốt nghiệp.
+2. Hiện trạng nghiệp vụ
+Việc tính điểm trung bình tích lũy và kiểm tra sinh viên nợ môn hoàn toàn thủ công bằng công thức Excel. Rủi ro sai sót dữ liệu rất cao khi số lượng sinh viên lớn và quy chế đào tạo phức tạp.
+3. Yêu cầu tính năng trên hệ thống CMS
+• - Cảnh báo trùng lịch xếp lớp:  Hệ thống tự động cảnh báo nếu xếp trùng lịch giảng dạy của giáo viên hoặc trùng phòng học lý thuyết/thực hành.
+• - Cơ chế nhập và khóa điểm bảo mật:  Giảng viên tự nhập điểm trên giao diện web trong thời hạn quy định. Sau thời hạn, hệ thống tự động khóa điểm. Mọi thay đổi sau đó phải được Trưởng phòng phê duyệt và lưu vết.
+• - Công cụ tính toán và báo cáo học vụ:  Tính toán tự động điểm trung bình học kỳ, điểm tích lũy GPA, xếp loại học lực và tự động thống kê sinh viên nợ môn theo từng lớp/ngành.
+IV. PHÒNG TÀI CHÍNH - KẾ TOÁN (KT-TC)
+Phòng Tài chính - Kế toán chịu trách nhiệm toàn bộ các nghiệp vụ liên quan đến quản lý học phí, các khoản thu ngoài học phí, chi phí vận hành và thanh toán lương.
+1. Công việc và nghiệp vụ chính
+• - Cấu hình định mức học phí:  Thiết lập mức học phí theo ngành, theo khóa, theo tín chỉ và các khoản lệ phí nhập học, thẻ sinh viên, bảo hiểm y tế.
+• - Quản lý miễn giảm học phí:  Áp dụng chính sách miễn giảm học phí cho từng sinh viên cụ thể dựa trên danh sách ưu tiên do phòng HSSV phê duyệt.
+• - Thu học phí và đối soát:  Ghi nhận các giao dịch nộp tiền (Tiền mặt hoặc Chuyển khoản ngân hàng), thực hiện gạch nợ tự động/bán tự động cho sinh viên khi nhận được thanh toán hợp lệ.
+• - Theo dõi và quản lý công nợ:  Lập danh sách sinh viên nợ học phí theo kỳ, gửi cảnh báo nợ học phí sang phòng HSSV và phòng Đào tạo để phối hợp đình chỉ thi hoặc tạm khóa kết quả học tập.
+2. Hiện trạng nghiệp vụ
+Kế toán phải nhập tay các giao dịch chuyển khoản ngân hàng từ sinh viên vào file Excel đối soát thủ công. Việc cập nhật công nợ thường bị trễ, dẫn đến việc sinh viên đã nộp tiền vẫn bị báo nợ nhầm.
+3. Yêu cầu tính năng trên hệ thống CMS
+• - Sinh công nợ tự động:  Hệ thống tự động sinh công nợ học phí vào đầu kỳ học cho tất cả sinh viên đang ở trạng thái 'Đang học' dựa trên cấu hình định mức học phí và chính sách miễn giảm.
+• - Biên lai điện tử và khấu trừ nợ:  Hỗ trợ xuất biên lai thu tiền điện tử, tự động khấu trừ công nợ ngay khi xác nhận giao dịch thanh toán thành công.
+• - Khóa kỳ kế toán:  Cho phép khóa kỳ kế toán sau khi chốt sổ báo cáo tài chính để ngăn chặn việc sửa đổi hoặc xóa biên lai, chứng từ cũ.
+V. PHÒNG TUYỂN SINH
+Phòng Tuyển sinh chịu trách nhiệm thu hút thí sinh, xử lý hồ sơ đăng ký xét tuyển đầu vào và thực hiện các thủ tục tiếp nhận nhập học ban đầu.
+1. Công việc và nghiệp vụ chính
+• - Tiếp nhận hồ sơ xét tuyển:  Tiếp nhận hồ sơ đăng ký của thí sinh qua form đăng ký trực tuyến hoặc nhập tay hồ sơ giấy gửi trực tiếp/qua bưu điện.
+• - Thực hiện xét tuyển học bạ/điểm thi:  Kiểm tra điều kiện xét tuyển học bạ hoặc điểm thi tốt nghiệp THPT theo quy chế tuyển sinh của trường.
+• - Cấp giấy báo nhập học:  Tạo giấy báo trúng tuyển, gửi email thông báo tự động và chuẩn bị danh sách bàn giao hồ sơ thí sinh xác nhận nhập học thực tế cho phòng HSSV.
+2. Hiện trạng nghiệp vụ
+Dữ liệu thí sinh trúng tuyển và sinh viên chính thức bị ngắt quãng. Khi thí sinh đến nhập học, phòng HSSV phải gõ lại toàn bộ thông tin từ đầu vào file Excel quản lý sinh viên.
+3. Yêu cầu tính năng trên hệ thống CMS
+• - Đồng bộ tự động Tuyển sinh -> HSSV:  Khi thí sinh đến nhập học và đóng phí nhập học tại phòng Kế toán, hệ thống tự động chuyển đổi thông tin thí sinh thành hồ sơ sinh viên chính thức thuộc phòng HSSV quản lý và tự động sinh mã số sinh viên.
+• - Kết xuất mẫu giấy báo hàng loạt:  Hỗ trợ kết xuất mẫu Giấy báo trúng tuyển hàng loạt dạng PDF theo mẫu chuẩn quy định phục vụ việc in ấn gửi bưu điện.
+VI. SƠ ĐỒ PHỐI HỢP VÀ LUỒNG DỮ LIỆU LIÊN PHÒNG BAN
+Hệ thống CMS Quản trị nội bộ Trường Cao đẳng Y Hà Nội vận hành trên một cơ sở dữ liệu dùng chung (Single Database), trong đó dữ liệu được luân chuyển tự động giữa các phòng ban như sau:
+• 1. Luồng dữ liệu sinh viên mới:  Phòng Tuyển sinh nhập thông tin thí sinh trúng tuyển. Khi thí sinh đóng học phí nhập học, hệ thống tự động sinh Mã số sinh viên (MSSV) và chuyển hồ sơ sang Phòng HSSV quản lý chính thức.
+• 2. Luồng dữ liệu học vụ:  Phòng Đào tạo xếp lớp và phân lớp học cho sinh viên dựa trên danh sách từ Phòng HSSV. Trạng thái học tập của sinh viên (đang học, bảo lưu) do Phòng HSSV cập nhật sẽ tự động hiển thị bên giao diện điểm của Phòng Đào tạo.
+• 3. Luồng dữ liệu học phí và công nợ:  Phòng Đào tạo cập nhật kế hoạch môn học -> Hệ thống tự động báo sang Phòng Kế toán để sinh công nợ học phí tương ứng cho sinh viên. Phòng Kế toán ghi nhận thanh toán học phí -> Trạng thái học phí của sinh viên tự động hiển thị (dạng Chỉ xem) trên màn hình của Phòng HSSV và Phòng Đào tạo.
+• 4. Luồng dữ liệu giảng viên và lịch dạy:  Phòng HCNS cập nhật danh sách giảng viên đủ điều kiện dạy -> Phòng Đào tạo chọn giảng viên phân công lịch dạy. Lịch dạy thực tế trên phần mềm Đào tạo được đồng bộ ngược lại Phòng HCNS để làm căn cứ tính phụ cấp đứng lớp và tính lương thỉnh giảng.
+NƠI NHẬN:- Ban Giám hiệu (để báo cáo);- 5 phòng ban chuyên môn;- Lưu: Ban Dự án CMS.
+TRƯỞNG BAN DỰ ÁN CMSBan Dự án Phần mềm Trường

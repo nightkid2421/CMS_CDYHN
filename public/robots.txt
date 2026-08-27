@@ -1,0 +1,4 @@
+# CMS CĐYHN — Hệ thống nội bộ
+# Chặn tất cả bot tìm kiếm
+User-agent: *
+Disallow: /

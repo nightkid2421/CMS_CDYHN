@@ -1,0 +1,36 @@
+﻿TRƯỜNG CAO ĐẲNG Y HÀ NỘIBAN DỰ ÁN PHẦN MỀM CMS
+---------------
+CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAMĐộc lập - Tự do - Hạnh phúc
+_________________
+Hà Nội, ngày 25 tháng 07 năm 2026
+BÁO CÁO
+Tổng hợp bổ sung nghiệp vụ quản lý tốt nghiệp và công văn thuộc Phòng Đào tạo (CMS)
+I. BỔ SUNG NGHIỆP VỤ PHÒNG ĐÀO TẠO
+Theo yêu cầu mới bổ sung từ Ban Giám hiệu và Phòng Đào tạo, bên cạnh các nghiệp vụ cốt lõi về quản lý chương trình khung, xếp thời khóa biểu và quản lý sổ điểm, Phòng Đào tạo sẽ trực tiếp tiếp nhận và vận hành các nghiệp vụ hành chính - học vụ chuyên sâu liên quan đến tốt nghiệp và văn bản hành chính:
+1. Quản lý dữ liệu tốt nghiệp và Cấp bằng
+• - Cơ sở dữ liệu tốt nghiệp:  Lưu trữ toàn bộ thông tin lịch sử học tập của khóa học, danh sách quyết định tốt nghiệp, số hiệu bằng tốt nghiệp và số vào sổ cấp bằng tốt nghiệp chính quy.
+• - Tra cứu văn bằng tốt nghiệp:  Hỗ trợ công cụ tra cứu thông tin văn bằng công khai cho đơn vị tuyển dụng hoặc bên thứ ba xác thực dữ liệu văn bằng tốt nghiệp trực tuyến trên cổng thông tin của trường.
+• - Cấp lại bằng tốt nghiệp (Bản sao):  Quản lý thủ tục tiếp nhận đơn, quy trình phê duyệt, thu phí và cấp lại bản sao bằng tốt nghiệp (theo mẫu quy định của Bộ Lao động - Thương binh và Xã hội).
+2. Xác nhận học vụ và Cấp bảng điểm
+• - Cấp bảng điểm tích lũy:  Tiếp nhận đơn xin cấp bảng điểm tích lũy của sinh viên (đang học hoặc đã tốt nghiệp). Hệ thống tự động trích xuất bảng điểm từ module Điểm Đào tạo, hỗ trợ kết xuất PDF/in ấn ký đóng dấu nhanh chóng.
+• - Xác nhận học vụ:  Tạo và quản lý các loại giấy xác nhận học vụ (Giấy xác nhận đang là sinh viên, giấy xác nhận hoãn nghĩa vụ quân sự, giấy xác nhận hoàn thành chương trình học) trình Trưởng phòng hoặc Ban Giám hiệu ký duyệt số hóa.
+3. Tiếp nhận, trả lời công văn chuyên môn
+• - Tiếp nhận công văn chuyên môn:  Tiếp nhận các công văn chuyên môn liên quan đến đào tạo từ các cơ quan quản lý (Bộ LĐ-TB&XH, Sở LĐ-TB&XH, Tổng cục Giáo dục nghề nghiệp) hoặc các trường liên kết.
+• - Trả lời công văn và Phê duyệt luồng văn bản:  Hỗ trợ soạn thảo dự thảo văn bản trả lời công văn, chuyển duyệt nội bộ qua các cấp (Chuyên viên -> Trưởng phòng -> Ban Giám hiệu) và lưu vết số hiệu công văn trả lời chính thức.
+II. YÊU CẦU TÍNH NĂNG BỔ SUNG TRÊN HỆ THỐNG CMS
+Để hiện thực hóa các nghiệp vụ bổ sung trên, cấu trúc cơ sở dữ liệu và tính năng phần mềm của Module Đào tạo cần được cập nhật và bổ sung các bảng dữ liệu sau:
+1. Bổ sung cấu trúc dữ liệu (Database Schema Update)
+• - Bảng quản lý văn bằng (`graduation_records`):  Lưu trữ số hiệu bằng, số vào sổ, ngày quyết định tốt nghiệp, loại tốt nghiệp (Xuất sắc, Giỏi, Khá, Trung bình khá, Trung bình) và tệp scan bằng gốc.
+• - Bảng cấp lại bằng (`diploma_reissue_requests`):  Theo dõi lịch sử tiếp nhận đơn xin cấp lại bản sao bằng, trạng thái xử lý (Chờ duyệt, Đã in, Đã trả) và số tiền lệ phí thu.
+• - Bảng yêu cầu giấy xác nhận (`student_service_requests`):  Ghi nhận yêu cầu xin cấp bảng điểm hoặc giấy xác nhận, số lượng bản in, mục đích cấp và tệp đính kèm mẫu giấy xác nhận.
+• - Bảng quản lý công văn đào tạo (`training_documents`):  Quản lý riêng các công văn đi/đến thuộc chuyên môn Đào tạo, phân loại mức độ khẩn cấp (Hỏa tốc, Thượng khẩn, Khẩn, Thường) và luồng xử lý văn bản trả lời.
+2. Cập nhật luồng nghiệp vụ phối hợp liên phòng ban
+• - Luồng dịch vụ sinh viên:  Khi sinh viên làm đơn xin cấp lại bằng hoặc giấy xác nhận trên hệ thống, yêu cầu tự động đẩy về Phòng Đào tạo xử lý. Sau khi kiểm tra dữ liệu gốc, Phòng Đào tạo xác nhận hợp lệ -> hệ thống đẩy thông tin phí sang Phòng Tài chính - Kế toán thu tiền -> Kế toán xác nhận đóng phí -> Phòng Đào tạo in và bàn giao kết quả cho sinh viên.
+• - Luồng công văn:  Việc trả lời công văn đào tạo cần phối hợp với Phòng HCNS để cấp số công văn đi thống nhất của nhà trường, tránh hiện tượng chồng lấn hoặc lệch hệ thống sổ công văn chung.
+III. KẾ HOẠCH CẬP NHẬT TÀI LIỆU DỰ ÁN
+Ban dự án sẽ tiến hành cập nhật các tài liệu kỹ thuật sau trong tuần làm việc tiếp theo:
+• 1. Cập nhật SPEC-V2-PHP.md:  Bổ sung các bảng dữ liệu liên quan đến tốt nghiệp, yêu cầu dịch vụ sinh viên và công văn chuyên môn vào tài liệu đặc tả kỹ thuật.
+• 2. Bổ sung database migrations:  Thiết lập thêm các migration files cho các thực thể dữ liệu mới bổ sung.
+• 3. Cập nhật bảng công việc TASKS.md:  Bổ sung các ticket công việc phát triển module Tốt nghiệp và Công văn Đào tạo vào giai đoạn cuối của Phase 2 (Đào tạo).
+NƠI NHẬN:- Ban Giám hiệu (để báo cáo);- Phòng Đào tạo (phối hợp);- Phòng HCNS (phối hợp);- Lưu: Ban Dự án CMS.
+TRƯỞNG BAN DỰ ÁN CMSBan Dự án Phần mềm Trường

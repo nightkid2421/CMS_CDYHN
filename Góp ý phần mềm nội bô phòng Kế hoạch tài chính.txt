@@ -1,0 +1,11 @@
+﻿Tính năng hệ thống và bảo mật
+Phân quyền người dùng: Giới hạn quyền xem và sửa dữ liệu theo từng bộ phận (kế toán viên, thủ quỹ, ban giám hiệu). Ví dụ: quyền chỉnh sửa sau khi cập nhật dữ liệu chỉ có trưởng, phó phòng ban để kiểm soát lỗi tránh trường hợp tự do chỉnh sửa thông tin
+Bảo mật dữ liệu: Lưu trữ an toàn, sao lưu dữ liệu thường xuyên để tránh thất thoát thông tin tài chính
+Lưu vết lịch sử (Audit Trail): Ghi lại chi tiết mọi thao tác của kế toán (ai sửa cấu hình học phí, ai duyệt hủy phiếu thu, thời gian nào) để tránh gian lận nội bộ.
+Phân quyền dữ liệu theo cơ sở: Nếu trường có nhiều cơ sở (Campus), phần mềm phải phân quyền chặt chẽ để kế toán cơ sở nào chỉ thấy và quản lý học phí của học sinh cơ sở đó.
+Cơ chế dự phòng (Failover): Đảm bảo dữ liệu được sao lưu (Backup) tự động theo giờ, giúp hệ thống khôi phục ngay lập tức nếu xảy ra sự cố mất kết nối
+Quản lý đa nguồn thu: Tách biệt rõ ràng dòng tiền học phí, tiền lệ phí, học lại thi lại để dễ kiểm soát và theo dõi.
+Kiểm soát công nợ: Có thời hạn đóng tiền để kiểm soát và phân loại danh sách học sinh nợ tiền theo thời gian (chậm 1 tuần, 2 tuần, 1 tháng) để có biện pháp nhắc nhở phù hợp
+Kết nối dữ liệu (API Integration)
+Đồng bộ hóa hóa đơn: Phần mềm kế toán tự động đẩy dữ liệu phiếu báo học phí (số tiền, danh mục thu) lên App ngay khi sinh viên đóng tiền.
+Tra cứu lịch sử: Cho phép xem lại toàn bộ lịch sử đóng tiền và tải phiếu thu điện tử
