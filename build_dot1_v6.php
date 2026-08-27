@@ -4,6 +4,9 @@ $zipName  = 'sua_v1.zip';
 $zipPath  = $basePath . '/' . $zipName;
 
 $files = [
+    // ── CLEANUP (xóa sau khi dùng) ──
+    'public/cleanup_schedule.php',
+
     // ── MIGRATIONS ──
     'database/migrations/2024_01_01_000008_create_dao_tao_tables.php',
     'database/migrations/2024_01_01_000009_create_grade_configs_table.php',
@@ -15,6 +18,8 @@ $files = [
     'database/migrations/2024_01_01_000015_create_subject_training_program_pivot.php',
     'database/migrations/2024_01_01_000016_add_graduation_detail_columns.php',
     'database/migrations/2024_01_01_000017_training_module_overhaul.php',
+    'database/migrations/2024_01_01_000018_create_teaching_board_staff.php',
+    'database/migrations/2024_01_01_000019_nullable_weekly_schedule_fks.php',
 
     // ── MIDDLEWARE ──
     'app/Http/Middleware/CheckModuleAccess.php',

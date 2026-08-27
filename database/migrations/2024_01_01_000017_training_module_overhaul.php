@@ -84,6 +84,22 @@ return new class extends Migration
         }
 
         // ============================================================
+        // 2b. BẢNG CHỌN GV CHO PHÂN CÔNG GD (ban đầu trống)
+        // ============================================================
+        if (!Schema::hasTable('teaching_board_staff')) {
+            Schema::create('teaching_board_staff', function (Blueprint $table) {
+                $table->id();
+                $table->unsignedBigInteger('staff_id')->comment('FK → staff');
+                $table->unsignedSmallInteger('sort_order')->default(0);
+                $table->foreignId('added_by')->nullable()->constrained('users')->nullOnDelete();
+                $table->timestamps();
+
+                $table->foreign('staff_id')->references('id')->on('staff')->onDelete('cascade');
+                $table->unique('staff_id');
+            });
+        }
+
+        // ============================================================
         // 3. THÊM CỘT THI TỐT NGHIỆP vào graduation_results
         // ============================================================
         if (Schema::hasTable('graduation_results')) {
@@ -120,6 +136,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('weekly_schedules');
+        Schema::dropIfExists('teaching_board_staff');
 
         if (Schema::hasTable('subject_training_program')) {
             Schema::table('subject_training_program', function (Blueprint $table) {

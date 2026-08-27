@@ -128,10 +128,11 @@ class WeeklyScheduleController extends Controller
     public function update(Request $request, WeeklySchedule $weeklySchedule)
     {
         $data = $request->validate([
-            'subject_id' => 'required|exists:subjects,id',
+            'subject_id' => 'nullable|exists:subjects,id',
+            'student_class_id' => 'nullable|exists:student_classes,id',
             'teacher_id' => 'nullable|exists:staff,id',
             'room' => 'nullable|string|max:50',
-            'lesson_type' => 'required|in:ly_thuyet,thuc_hanh,thi',
+            'lesson_type' => 'nullable|in:ly_thuyet,thuc_hanh,thi',
             'note' => 'nullable|string',
         ]);
 

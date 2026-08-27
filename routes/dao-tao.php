@@ -52,10 +52,20 @@ Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(
             ->names('class-subjects')
             ->parameters(['phan-cong' => 'classSubject']);
 
-        // ── PHÂN CÔNG GD MỚI (Excel: cột=GV từ TCHC, hàng=thứ+buổi) ──
+        // ── PHÂN CÔNG GD (GV dọc, Thứ/Ngày ngang — chọn GV từ DS) ──
         Route::get('phan-cong-gd', [TeachingAssignmentController::class, 'index'])->name('teaching.index');
         Route::get('phan-cong-gd/giang-vien', [TeachingAssignmentController::class, 'teacherList'])->name('teaching.teachers');
+        Route::post('phan-cong-gd/giang-vien/them', [TeachingAssignmentController::class, 'addToBoard'])->name('teaching.add-to-board');
+        Route::post('phan-cong-gd/giang-vien/bo', [TeachingAssignmentController::class, 'removeFromBoard'])->name('teaching.remove-from-board');
+        Route::post('phan-cong-gd/them-lich', [TeachingAssignmentController::class, 'storeSchedule'])->name('teaching.store-schedule');
         Route::post('phan-cong-gd/check-conflict', [TeachingAssignmentController::class, 'checkConflict'])->name('teaching.check-conflict');
+
+        // Dọn lịch cũ sai teacher_id (tạm — xóa sau khi fix xong)
+        Route::get('phan-cong-gd/cleanup', function () {
+            $validIds = \App\Models\Staff::pluck('id')->toArray();
+            $deleted = \App\Models\WeeklySchedule::whereNotIn('teacher_id', $validIds)->delete();
+            return redirect()->back()->with('success', "Đã xóa {$deleted} lịch cũ sai teacher_id.");
+        })->name('teaching.cleanup');
 
         // ── TKB TUẦN (lưới dọc: Sáng/Chiều/Tối × T2-T7) ──
         Route::get('tkb/{studentClass}', [WeeklyScheduleController::class, 'index'])->name('weekly-schedule.index');
