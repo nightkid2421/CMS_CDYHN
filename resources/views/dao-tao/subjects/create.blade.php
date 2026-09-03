@@ -24,7 +24,6 @@
         </div>
         <div class="d-flex gap-4">
             <div class="form-group" style="flex:1;"><label class="form-label">Loại *</label><select name="subject_type" class="form-select" required>@foreach(['bat_buoc'=>'Bắt buộc','tu_chon'=>'Tự chọn','thuc_tap'=>'Thực tập','lam_sang'=>'Lâm sàng'] as $v=>$l)<option value="{{ $v }}" {{ old('subject_type')==$v?'selected':'' }}>{{ $l }}</option>@endforeach</select></div>
-            <div class="form-group" style="flex:1;"><label class="form-label">HK thứ *</label><input type="number" name="semester_order" class="form-input" value="{{ old('semester_order', 1) }}" required min="1" max="12"></div>
         </div>
         <div class="d-flex gap-4">
             <div class="form-group" style="flex:1;"><label class="form-label">Tín chỉ *</label><input type="number" name="credits" class="form-input" value="{{ old('credits', 2) }}" required min="1"></div>

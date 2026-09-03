@@ -52,6 +52,10 @@ Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(
             ->names('class-subjects')
             ->parameters(['phan-cong' => 'classSubject']);
 
+        // Xếp lịch HK cho lớp (chọn môn nào vào HK nào)
+        Route::get('phan-cong/xep-lich/{studentClass}', [ClassSubjectController::class, 'classSchedule'])->name('class-subjects.class-schedule');
+        Route::post('phan-cong/xep-lich/{studentClass}', [ClassSubjectController::class, 'storeClassSchedule'])->name('class-subjects.store-schedule');
+
         // ── PHÂN CÔNG GD (GV dọc, Thứ/Ngày ngang — chọn GV từ DS) ──
         Route::get('phan-cong-gd', [TeachingAssignmentController::class, 'index'])->name('teaching.index');
         Route::get('phan-cong-gd/giang-vien', [TeachingAssignmentController::class, 'teacherList'])->name('teaching.teachers');
@@ -80,6 +84,8 @@ Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(
         Route::get('diem', [GradeController::class, 'index'])->name('grades.index');
         // Bước 2: Tổng quan lớp (Excel ngang — cột=môn, hàng=SV)
         Route::get('diem/lop/{studentClass}', [GradeController::class, 'classOverview'])->name('grades.class-overview');
+        // API: chi tiết điểm SV trong 1 HK (cho popup AJAX)
+        Route::get('diem/api/lop/{studentClass}/sv/{student}/hk/{semester}', [GradeController::class, 'semesterDetailApi'])->name('grades.semester-detail-api');
         // Bước 2b: Chi tiết điểm SV
         Route::get('diem/lop/{studentClass}/sv/{student}', [GradeController::class, 'studentDetail'])->name('grades.student-detail');
         // Bước 3: Nhập điểm 1 môn kiểu Excel
@@ -99,6 +105,11 @@ Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(
         // Thi lại (Lần 2)
         Route::get('diem/lop/{studentClass}/thi-lai/{subject}', [GradeController::class, 'retakeEntry'])->name('grades.retake-entry');
         Route::post('diem/lop/{studentClass}/thi-lai/{subject}', [GradeController::class, 'storeRetakeGrades'])->name('grades.store-retake');
+
+        // Import điểm từ Excel
+        Route::get('diem/lop/{studentClass}/import', [GradeController::class, 'importForm'])->name('grades.import-form');
+        Route::get('diem/lop/{studentClass}/import/template', [GradeController::class, 'downloadTemplate'])->name('grades.download-template');
+        Route::post('diem/lop/{studentClass}/import', [GradeController::class, 'importGrades'])->name('grades.import');
 
         // Phúc khảo
         Route::get('phuc-khao', [GradeAppealController::class, 'index'])->name('appeals.index');

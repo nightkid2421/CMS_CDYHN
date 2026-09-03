@@ -9,6 +9,23 @@
 @endsection
 
 @section('content')
+<style>
+.grade-cell { cursor:pointer; transition:all .15s; border-radius:4px; padding:4px 6px; text-decoration:none; }
+.grade-cell:hover { background:rgba(59,130,246,0.08); transform:scale(1.05); }
+.grade-good { color:#059669; font-weight:600; }
+.grade-avg { color:#d97706; font-weight:600; }
+.grade-bad { color:#dc2626; font-weight:700; }
+.debt-badge { display:inline-block;min-width:22px;text-align:center;padding:2px 6px;border-radius:10px;font-size:12px;font-weight:700; }
+.debt-high { background:#fee2e2;color:#dc2626; }
+.debt-low { background:#fef3c7;color:#d97706; }
+.debt-none { color:var(--text-muted);font-size:12px; }
+.cls-badge { display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600; }
+.cls-gioi { background:#d1fae5;color:#065f46; }
+.cls-kha { background:#dbeafe;color:#1e40af; }
+.cls-tb { background:#fef3c7;color:#92400e; }
+.cls-yeu { background:#fee2e2;color:#991b1b; }
+</style>
+
 <div style="display:flex;flex-direction:column;gap:16px;">
 
     {{-- Header --}}
@@ -17,12 +34,18 @@
             <div>
                 <h2 style="margin:0;font-size:18px;font-weight:700;">{{ $studentClass->name }}</h2>
                 <div style="color:var(--text-muted);font-size:13px;margin-top:4px;">
-                    {{ $studentClass->batch->name ?? '' }} · {{ $studentClass->organization->short_name ?? '' }} ·
-                    DVĐT: {{ $studentClass->organization->name ?? '' }} —
+                    {{ $studentClass->batch->name ?? '' }} ·
+                    {{ $studentClass->organization->short_name ?? '' }} —
                     {{ $students->count() }} sinh viên
+                    @if($studentClass->trainingProgramModel)
+                    · CTĐT: {{ $studentClass->trainingProgramModel->name }}
+                    @endif
                 </div>
             </div>
             <div class="d-flex gap-2">
+                <a href="/dao-tao/dao-tao/diem/lop/{{ $studentClass->id }}/hoc-ky" class="btn btn-primary" style="font-size:13px;">
+                    <i class="fa-solid fa-table-cells"></i> Bảng điểm HK
+                </a>
                 <a href="{{ route('dao-tao.dt.grades.index') }}" class="btn btn-secondary" style="font-size:13px;">
                     <i class="fa-solid fa-arrow-left"></i> DS lớp
                 </a>
@@ -30,65 +53,106 @@
         </div>
     </div>
 
+    @if(!empty($hasNoSubjects))
+    {{-- Chưa xếp lịch HK --}}
+    <div class="card" style="padding:40px;text-align:center;">
+        <div style="font-size:48px;margin-bottom:16px;">📋</div>
+        <h3 style="margin:0 0 8px;font-size:16px;">Lớp chưa có phân công môn học</h3>
+        <p style="color:var(--text-muted);font-size:13px;margin:0 0 16px;">
+            Cần xếp môn vào từng học kỳ trước khi nhập điểm.
+        </p>
+        <a href="/dao-tao/dao-tao/phan-cong/xep-lich/{{ $studentClass->id }}" class="btn btn-primary">
+            <i class="fa-solid fa-calendar-plus"></i> Xếp lịch HK cho lớp
+        </a>
+    </div>
+    @else
+
     {{-- Legend --}}
-    <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);padding:0 4px;">
-        <span><span style="display:inline-block;width:10px;height:10px;background:#e74c3c;border-radius:2px;"></span> Nợ môn (KĐ / VT / KĐĐ)</span>
-        <span><span style="display:inline-block;width:10px;height:10px;background:#f39c12;border-radius:2px;"></span> Chưa có điểm (HK đã qua)</span>
-        <span><span style="display:inline-block;width:10px;height:10px;background:#27ae60;border-radius:2px;"></span> Đạt</span>
-        <span>VT = Vắng thi · KĐĐ = Không đủ ĐK · KĐ = Không đạt</span>
+    <div style="display:flex;gap:16px;font-size:12px;color:var(--text-muted);padding:0 4px;flex-wrap:wrap;">
+        <span><span class="cls-badge cls-gioi">Giỏi</span> ≥ 8.0</span>
+        <span><span class="cls-badge cls-kha">Khá</span> ≥ 7.0</span>
+        <span><span class="cls-badge cls-tb">TB</span> ≥ 5.0</span>
+        <span><span class="cls-badge cls-yeu">Yếu</span> < 5.0</span>
+        <span>🔴 Nợ môn</span>
+        <span style="margin-left:auto;">💡 Bấm vào tên SV để xem chi tiết toàn bộ điểm</span>
     </div>
 
-    {{-- Excel Table --}}
+    {{-- Bảng tổng quan --}}
     <div class="card p-0" style="overflow-x:auto;">
         <table class="data-table" style="min-width:100%;border-collapse:collapse;font-size:13px;">
             <thead>
-                <tr style="background:var(--bg-secondary);">
-                    <th style="padding:10px 12px;position:sticky;left:0;background:var(--bg-secondary);z-index:3;min-width:40px;text-align:center;">#</th>
-                    <th style="padding:10px 12px;position:sticky;left:40px;background:var(--bg-secondary);z-index:3;min-width:100px;">MSSV</th>
-                    <th style="padding:10px 12px;position:sticky;left:140px;background:var(--bg-secondary);z-index:3;min-width:140px;">Họ tên</th>
-                    <th style="padding:10px 8px;position:sticky;left:280px;background:var(--bg-secondary);z-index:3;min-width:80px;">Ngày sinh</th>
-                    <th style="padding:10px 8px;position:sticky;left:360px;background:var(--bg-secondary);z-index:3;min-width:50px;text-align:center;color:#e74c3c;font-weight:700;">Nợ</th>
-                    @foreach($classSubjects as $cs)
-                    <th style="padding:10px 8px;min-width:90px;max-width:120px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;{{ in_array($cs->id, $overdueSubjectIds) ? 'background:rgba(231,76,60,0.08);' : '' }}" title="{{ $cs->subject->name ?? '' }}">
-                        {{ \Illuminate\Support\Str::limit($cs->subject->name ?? $cs->subject->code ?? '', 15) }}
+                <tr style="background:#f8c944;color:#333;">
+                    <th style="padding:10px 12px;min-width:40px;text-align:center;position:sticky;left:0;background:#f8c944;z-index:3;">#</th>
+                    <th style="padding:10px 12px;min-width:100px;position:sticky;left:40px;background:#f8c944;z-index:3;">MSSV</th>
+                    <th style="padding:10px 12px;min-width:160px;position:sticky;left:140px;background:#f8c944;z-index:3;">Họ tên</th>
+                    <th style="padding:10px 8px;min-width:80px;position:sticky;left:300px;background:#f8c944;z-index:3;">Ngày sinh</th>
+                    @foreach($semesters as $sem)
+                    <th style="padding:10px 8px;min-width:90px;text-align:center;" title="{{ $sem->display_name }}">
+                        {{ $sem->name }}
                     </th>
                     @endforeach
+                    <th style="padding:10px 8px;min-width:70px;text-align:center;background:#fef3c7;">Tổng TB</th>
+                    <th style="padding:10px 8px;min-width:70px;text-align:center;">Xếp loại</th>
+                    <th style="padding:10px 8px;min-width:50px;text-align:center;color:#dc2626;font-weight:700;">Nợ</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($students as $i => $student)
                 @php
-                    $debt = $debtCounts[$student->id] ?? 0;
-                    $rowBg = $debt >= 2 ? 'rgba(231,76,60,0.04)' : ($debt == 1 ? 'rgba(243,156,18,0.04)' : '');
+                    $overall = $overallData[$student->id] ?? ['gpa' => null, 'totalDebt' => 0, 'classification' => '—'];
                 @endphp
-                <tr style="{{ $rowBg ? "background:{$rowBg};" : '' }}">
-                    <td style="padding:8px 12px;text-align:center;position:sticky;left:0;background:var(--bg-primary);font-size:12px;color:var(--text-muted);z-index:2;">{{ $i + 1 }}</td>
+                <tr>
+                    <td style="padding:8px 12px;text-align:center;position:sticky;left:0;background:var(--bg-primary);z-index:2;color:var(--text-muted);font-size:12px;">{{ $i + 1 }}</td>
                     <td style="padding:8px 12px;position:sticky;left:40px;background:var(--bg-primary);z-index:2;font-weight:600;font-size:12px;">{{ $student->student_code }}</td>
-                    <td style="padding:8px 12px;position:sticky;left:140px;background:var(--bg-primary);z-index:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px;" title="{{ $student->full_name }}">{{ $student->full_name }}</td>
-                    <td style="padding:8px 8px;position:sticky;left:280px;background:var(--bg-primary);z-index:2;font-size:12px;color:var(--text-muted);">{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '' }}</td>
-                    <td style="padding:8px 8px;position:sticky;left:360px;background:var(--bg-primary);z-index:2;text-align:center;font-weight:700;font-size:14px;{{ $debt >= 2 ? 'color:#e74c3c;' : ($debt == 1 ? 'color:#f39c12;' : 'color:var(--text-muted);') }}">
-                        {{ $debt > 0 ? $debt : '—' }}
+                    <td style="padding:8px 12px;position:sticky;left:140px;background:var(--bg-primary);z-index:2;white-space:nowrap;" title="{{ $student->full_name }}">
+                        <a href="/dao-tao/dao-tao/diem/lop/{{ $studentClass->id }}/sv/{{ $student->id }}" style="text-decoration:none;color:var(--primary);font-weight:600;">
+                            {{ $student->full_name }}
+                        </a>
                     </td>
-                    @foreach($classSubjects as $cs)
-                    @php $info = $gradeMatrix[$student->id][$cs->id] ?? ['score' => null, 'status' => null, 'status_label' => null, 'is_debt' => false]; @endphp
-                    <td style="padding:8px 8px;text-align:center;font-size:13px;{{ $info['is_debt'] ? 'background:rgba(231,76,60,0.08);color:#e74c3c;font-weight:600;' : '' }}{{ in_array($cs->id, $overdueSubjectIds) ? 'background:rgba(243,156,18,0.06);' : '' }}">
-                        @if($info['status_label'])
-                            <span title="{{ match($info['status_label']) { 'VT' => 'Vắng thi', 'KĐĐ' => 'Không đủ điều kiện thi', 'KĐ' => 'Không đạt', default => $info['status_label'] } }}">
-                                {{ $info['status_label'] }}
-                            </span>
-                        @elseif($info['score'] !== null)
-                            <a href="{{ route('dao-tao.dt.grades.student-detail', [$studentClass, $student]) }}" style="text-decoration:none;color:{{ $info['score'] >= 5 ? '#27ae60' : '#e74c3c' }};font-weight:{{ $info['score'] >= 5 ? '500' : '700' }};" title="Click xem chi tiết">
-                                {{ number_format($info['score'], 1) }}
-                            </a>
+                    <td style="padding:8px 8px;position:sticky;left:300px;background:var(--bg-primary);z-index:2;font-size:12px;color:var(--text-muted);">
+                        {{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '' }}
+                    </td>
+
+                    @foreach($semesters as $sem)
+                    @php
+                        $sd = $semesterData[$student->id][$sem->id] ?? ['gpa' => null, 'debt' => 0, 'classification' => '—'];
+                    @endphp
+                    <td style="padding:8px 8px;text-align:center;">
+                        @if($sd['gpa'] !== null)
+                        <span class="grade-cell {{ $sd['gpa'] >= 8 ? 'grade-good' : ($sd['gpa'] >= 5 ? 'grade-avg' : 'grade-bad') }}" title="{{ $sem->display_name }}: {{ number_format($sd['gpa'], 1) }}">
+                            {{ number_format($sd['gpa'], 1) }}
+                        </span>
+                        @if($sd['debt'] > 0)
+                        <sup style="color:#dc2626;font-size:10px;font-weight:700;">{{ $sd['debt'] }}</sup>
+                        @endif
                         @else
-                            <span style="color:var(--text-muted);font-size:11px;">—</span>
+                        <span class="grade-cell grade-bad" style="opacity:0.4;">0.0</span>
                         @endif
                     </td>
                     @endforeach
+
+                    <td style="padding:8px 8px;text-align:center;background:rgba(254,243,199,0.3);font-weight:700;font-size:14px;{{ $overall['gpa'] !== null ? ($overall['gpa'] >= 5 ? 'color:#059669;' : 'color:#dc2626;') : 'color:#dc2626;opacity:0.4;' }}">
+                        {{ $overall['gpa'] !== null ? number_format($overall['gpa'], 1) : '0.0' }}
+                    </td>
+                    <td style="padding:8px 8px;text-align:center;">
+                        @php $cls = $overall['classification']; @endphp
+                        <span class="cls-badge {{ $cls === 'Giỏi' ? 'cls-gioi' : ($cls === 'Khá' ? 'cls-kha' : (str_contains($cls, 'TB') ? 'cls-tb' : ($cls === 'Yếu' ? 'cls-yeu' : ''))) }}">
+                            {{ $cls }}
+                        </span>
+                    </td>
+                    <td style="padding:8px 8px;text-align:center;">
+                        @if($overall['totalDebt'] >= 2)
+                        <span class="debt-badge debt-high">{{ $overall['totalDebt'] }}</span>
+                        @elseif($overall['totalDebt'] == 1)
+                        <span class="debt-badge debt-low">{{ $overall['totalDebt'] }}</span>
+                        @else
+                        <span class="debt-none">—</span>
+                        @endif
+                    </td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="{{ 5 + $classSubjects->count() }}" style="text-align:center;padding:40px;color:var(--text-muted);">
+                    <td colspan="{{ 7 + $semesters->count() }}" style="text-align:center;padding:40px;color:var(--text-muted);">
                         Chưa có sinh viên trong lớp
                     </td>
                 </tr>
@@ -101,13 +165,14 @@
     <div style="display:flex;gap:12px;font-size:12px;color:var(--text-muted);padding:0 4px;">
         <span>Tổng: {{ $students->count() }} SV</span>
         <span>·</span>
-        <span>{{ $classSubjects->count() }} môn</span>
-        @php $totalDebt = collect($debtCounts)->filter(fn($d) => $d > 0)->count(); @endphp
-        @if($totalDebt > 0)
+        <span>{{ $semesters->count() }} học kỳ</span>
+        @php $totalDebtStudents = collect($overallData)->filter(fn($d) => $d['totalDebt'] > 0)->count(); @endphp
+        @if($totalDebtStudents > 0)
         <span>·</span>
-        <span style="color:#e74c3c;font-weight:600;">{{ $totalDebt }} SV nợ môn</span>
+        <span style="color:#dc2626;font-weight:600;">{{ $totalDebtStudents }} SV nợ môn</span>
         @endif
     </div>
+    @endif
 
 </div>
 @endsection

@@ -9,8 +9,8 @@ class StudentClass extends Model
     protected $table = 'student_classes';
 
     protected $fillable = [
-        'code', 'name', 'batch_id', 'organization_id', 'class_group',
-        'parent_class_id', 'homeroom_teacher_id', 'capacity',
+        'code', 'name', 'batch_id', 'organization_id', 'training_program_id',
+        'class_group', 'parent_class_id', 'homeroom_teacher_id', 'capacity',
         'training_program', 'status', 'sort_order', 'note', 'created_by',
     ];
 
@@ -24,6 +24,9 @@ class StudentClass extends Model
 
     /** GVCN */
     public function homeroomTeacher() { return $this->belongsTo(Staff::class, 'homeroom_teacher_id'); }
+
+    /** CTĐT */
+    public function trainingProgramModel() { return $this->belongsTo(TrainingProgram::class, 'training_program_id'); }
 
     /** Sinh viên thuộc lớp */
     public function students() { return $this->hasMany(Student::class, 'class_id'); }
