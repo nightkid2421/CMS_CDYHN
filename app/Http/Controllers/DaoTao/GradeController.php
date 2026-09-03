@@ -651,7 +651,16 @@ class GradeController extends Controller
      */
     public function classSemesterGrades(Request $request, StudentClass $studentClass)
     {
-        $studentClass->load(['batch']);
+        $studentClass->load(['batch', 'trainingProgramModel']);
+
+        // Auto-detect + auto-populate nếu chưa có
+        if (!$studentClass->training_program_id) {
+            $this->autoDetectTrainingProgram($studentClass);
+            $studentClass->load('trainingProgramModel');
+        }
+        if ($studentClass->training_program_id) {
+            $this->autoPopulateClassSubjects($studentClass);
+        }
 
         // Lấy tất cả HK có phân công cho lớp này
         $semesters = Semester::whereIn('id', function ($q) use ($studentClass) {
@@ -664,7 +673,8 @@ class GradeController extends Controller
         $currentSemester = $semesters->firstWhere('id', $semesterId) ?? $semesters->first();
 
         if (!$currentSemester) {
-            return back()->with('error', 'Lớp chưa có phân công môn học.');
+            return redirect('/dao-tao/dao-tao/diem/lop/' . $studentClass->id)
+                ->with('error', 'Lớp chưa có phân công HK. Hãy xếp lịch HK trước.');
         }
 
         // Lấy các môn trong HK này cho lớp
@@ -958,7 +968,7 @@ class GradeController extends Controller
     }
 
     /**
-     * Tải template Excel — đã điền sẵn MSSV + tên SV
+     * Tải template Excel (.xlsx) — đã điền sẵn MSSV + tên SV
      */
     public function downloadTemplate(Request $request, StudentClass $studentClass)
     {
@@ -987,47 +997,65 @@ class GradeController extends Controller
                 ->orderBy('display_order')->get();
         }
 
-        // Generate CSV (compatible with Excel)
-        $subjectName = $classSubject->subject->code ?? 'mon';
-        $filename = "Template_Diem_{$studentClass->code}_{$subjectName}.csv";
+        $subjectCode = $classSubject->subject->code ?? 'mon';
+        $classCode = $studentClass->code ?? $studentClass->name ?? 'lop';
+        $filename = "NhapDiem_{$classCode}_{$subjectCode}.xlsx";
 
-        $headers = ['STT', 'MSSV', 'Ho ten'];
-        foreach ($gradeConfigs as $gc) {
-            $headers[] = $gc->component_code;
-        }
+        $export = new \App\Exports\GradeTemplateExport($studentClass, $classSubject, $students, $gradeConfigs);
 
-        $callback = function () use ($students, $gradeConfigs, $headers) {
-            $file = fopen('php://output', 'w');
-            fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF)); // UTF-8 BOM
-            fputcsv($file, $headers);
-
-            foreach ($students as $i => $student) {
-                $row = [$i + 1, $student->student_code, $student->full_name];
-                foreach ($gradeConfigs as $gc) {
-                    $row[] = ''; // Để trống cho GV điền
-                }
-                fputcsv($file, $row);
-            }
-            fclose($file);
-        };
-
-        return response()->stream($callback, 200, [
-            'Content-Type' => 'text/csv; charset=UTF-8',
-            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
-        ]);
+        return \Maatwebsite\Excel\Facades\Excel::download($export, $filename);
     }
 
     /**
-     * Xử lý import file điểm (CSV/Excel)
+     * Xử lý import file điểm (.xlsx hoặc .csv)
      */
     public function importGrades(Request $request, StudentClass $studentClass)
     {
         $request->validate([
-            'subject_id' => 'required|exists:subjects,id',
             'file' => 'required|file|mimes:csv,txt,xlsx,xls',
         ]);
 
+        $file = $request->file('file');
+        $ext = strtolower($file->getClientOriginalExtension());
+
+        // Đọc file: xlsx dùng GradeImport, csv dùng str_getcsv
+        if (in_array($ext, ['xlsx', 'xls'])) {
+            $import = new \App\Imports\GradeImport();
+            \Maatwebsite\Excel\Facades\Excel::import($import, $file);
+            $header = $import->getHeaderRow();
+            $dataRows = $import->getDataRows();
+            $subjectCode = $import->detectSubjectCode();
+        } else {
+            // CSV fallback
+            $allRows = array_map('str_getcsv', file($file->getPathname()));
+            $firstCell = trim(preg_replace('/[\x{FEFF}]/u', '', $allRows[0][0] ?? ''));
+            if (str_starts_with($firstCell, '#MA_MON:')) {
+                $subjectCode = str_replace('#MA_MON:', '', $firstCell);
+                $header = $allRows[1] ?? [];
+                $dataRows = array_slice($allRows, 2);
+            } else {
+                $subjectCode = null;
+                $header = $allRows[0] ?? [];
+                $dataRows = array_slice($allRows, 1);
+            }
+        }
+
+        if (empty($header) || empty($dataRows)) {
+            return back()->with('error', 'File rỗng hoặc không đúng format.');
+        }
+
+        // Auto-detect subject
         $subjectId = $request->input('subject_id');
+        if ($subjectCode && !$subjectId) {
+            $detectedSubject = \App\Models\Subject::where('code', $subjectCode)->first()
+                ?? \App\Models\Subject::find($subjectCode);
+            if ($detectedSubject) $subjectId = $detectedSubject->id;
+        }
+
+        if (!$subjectId) {
+            return back()->with('error', 'Không xác định được môn. Hãy dùng file mẫu có mã môn.');
+        }
+
         $classSubject = ClassSubject::where('student_class_id', $studentClass->id)
             ->where('subject_id', $subjectId)
             ->first();
@@ -1042,29 +1070,19 @@ class GradeController extends Controller
 
         $gradeConfigs = GradeConfig::where('subject_id', $subjectId)
             ->orderBy('display_order')->get();
-
         $configCodes = $gradeConfigs->pluck('component_code')->toArray();
 
-        // Đọc file CSV
-        $file = $request->file('file');
-        $rows = array_map('str_getcsv', file($file->getPathname()));
-
-        if (count($rows) < 2) {
-            return back()->with('error', 'File rỗng hoặc không đúng format.');
-        }
-
-        $header = $rows[0];
         // Bỏ BOM nếu có
-        $header[0] = preg_replace('/[\x{FEFF}]/u', '', $header[0]);
+        $header[0] = preg_replace('/[\x{FEFF}]/u', '', trim($header[0] ?? ''));
 
         // Tìm vị trí cột MSSV và các cột điểm
         $mssvCol = null;
         $scoreCols = [];
 
         foreach ($header as $i => $h) {
-            $h = trim($h);
-            if (in_array(strtoupper($h), ['MSSV', 'MA_SV', 'MASV', 'STT'])) {
-                if (strtoupper($h) !== 'STT') $mssvCol = $i;
+            $h = trim($h ?? '');
+            if (in_array(strtoupper($h), ['MSSV', 'MA_SV', 'MASV'])) {
+                $mssvCol = $i;
             }
             foreach ($configCodes as $code) {
                 if (strtoupper($h) === strtoupper($code)) {
@@ -1073,17 +1091,13 @@ class GradeController extends Controller
             }
         }
 
-        if ($mssvCol === null) {
-            // Fallback: cột 1 = MSSV
-            $mssvCol = 1;
-        }
+        if ($mssvCol === null) $mssvCol = 1; // Fallback: cột B
 
         $savedCount = 0;
         $errors = [];
 
-        DB::transaction(function () use ($rows, $mssvCol, $scoreCols, $classSubject, $configCodes, &$savedCount, &$errors) {
-            for ($r = 1; $r < count($rows); $r++) {
-                $row = $rows[$r];
+        DB::transaction(function () use ($dataRows, $mssvCol, $scoreCols, $classSubject, $configCodes, &$savedCount, &$errors) {
+            foreach ($dataRows as $ri => $row) {
                 $mssv = trim($row[$mssvCol] ?? '');
                 if (empty($mssv)) continue;
 
@@ -1092,7 +1106,7 @@ class GradeController extends Controller
                     ->first();
 
                 if (!$student) {
-                    $errors[] = "Dòng " . ($r + 1) . ": MSSV '{$mssv}' không tìm thấy.";
+                    $errors[] = "Dòng " . ($ri + 3) . ": MSSV '{$mssv}' không tìm thấy.";
                     continue;
                 }
 
@@ -1100,7 +1114,7 @@ class GradeController extends Controller
                 $hasAny = false;
                 foreach ($configCodes as $code) {
                     $colIdx = $scoreCols[$code] ?? null;
-                    if ($colIdx !== null && isset($row[$colIdx]) && $row[$colIdx] !== '') {
+                    if ($colIdx !== null && isset($row[$colIdx]) && $row[$colIdx] !== '' && $row[$colIdx] !== null) {
                         $val = str_replace(',', '.', trim($row[$colIdx]));
                         if (is_numeric($val) && $val >= 0 && $val <= 10) {
                             $componentScores[$code] = (float)$val;
@@ -1141,7 +1155,8 @@ class GradeController extends Controller
             }
         });
 
-        $msg = "Đã import điểm cho {$savedCount} sinh viên.";
+        $subjectName = \App\Models\Subject::find($subjectId)?->name ?? '';
+        $msg = "Đã import điểm môn \"{$subjectName}\" cho {$savedCount} sinh viên.";
         if (!empty($errors)) {
             $msg .= ' Lỗi: ' . implode('; ', array_slice($errors, 0, 5));
         }

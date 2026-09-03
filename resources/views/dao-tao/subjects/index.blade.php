@@ -17,21 +17,20 @@
 </div>
 <div class="card p-0" style="overflow:hidden;">
     <table class="data-table">
-        <thead><tr><th>Mã</th><th>Tên môn học</th><th>CTĐT</th><th>HK</th><th>Loại</th><th style="text-align:center;">TC</th><th style="text-align:center;">LT/TH</th><th style="text-align:right;">Thao tác</th></tr></thead>
+        <thead><tr><th>Mã</th><th>Tên môn học</th><th>CTĐT</th><th>Loại</th><th style="text-align:center;">TC</th><th style="text-align:center;">LT/TH</th><th style="text-align:right;">Thao tác</th></tr></thead>
         <tbody>
             @forelse($subjects as $s)
             <tr>
                 <td style="font-family:var(--font-mono);font-size:13px;">{{ $s->code }}</td>
                 <td style="font-weight:600;">{{ $s->name }}</td>
                 <td style="font-size:12px;">@foreach($s->trainingPrograms as $tp)<span class="status-badge status-info" style="margin:1px;">{{ $tp->code }}</span>@endforeach @if($s->trainingPrograms->isEmpty())—@endif</td>
-                <td style="text-align:center;">{{ $s->semester_order }}</td>
                 <td><span class="status-badge {{ $s->subject_type === 'bat_buoc' ? 'status-active' : 'status-info' }}">{{ $s->subject_type_label }}</span></td>
                 <td style="text-align:center;font-weight:700;">{{ $s->credits }}</td>
                 <td style="text-align:center;font-size:13px;">{{ $s->theory_hours }}/{{ $s->practice_hours }}</td>
                 <td style="text-align:right;"><a href="{{ route('dao-tao.dt.subjects.edit', $s) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a></td>
             </tr>
             @empty
-            <tr><td colspan="8" class="empty-state"><div class="empty-icon">📖</div><div class="empty-text">Chưa có môn học</div></td></tr>
+            <tr><td colspan="7" class="empty-state"><div class="empty-icon">📖</div><div class="empty-text">Chưa có môn học</div></td></tr>
             @endforelse
         </tbody>
     </table>

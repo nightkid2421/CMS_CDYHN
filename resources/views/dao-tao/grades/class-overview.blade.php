@@ -43,12 +43,57 @@
                 </div>
             </div>
             <div class="d-flex gap-2">
-                <a href="/dao-tao/dao-tao/diem/lop/{{ $studentClass->id }}/hoc-ky" class="btn btn-primary" style="font-size:13px;">
-                    <i class="fa-solid fa-table-cells"></i> Bảng điểm HK
-                </a>
+                <button type="button" onclick="document.getElementById('excelPanel').style.display = document.getElementById('excelPanel').style.display === 'none' ? 'block' : 'none'" class="btn btn-primary" style="font-size:13px;">
+                    <i class="fa-solid fa-file-excel"></i> Nhập/Xuất Excel
+                </button>
                 <a href="{{ route('dao-tao.dt.grades.index') }}" class="btn btn-secondary" style="font-size:13px;">
                     <i class="fa-solid fa-arrow-left"></i> DS lớp
                 </a>
+            </div>
+        </div>
+    </div>
+
+    {{-- Panel Nhập/Xuất Excel (ẩn mặc định) --}}
+    <div id="excelPanel" class="card" style="display:none;padding:20px 22px;border:2px solid #3b82f6;">
+        <h3 style="margin:0 0 16px;font-size:15px;font-weight:700;">
+            <i class="fa-solid fa-file-excel" style="color:#059669;"></i> Nhập / Xuất điểm bằng Excel
+        </h3>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+            {{-- Bước 1: Tải mẫu --}}
+            <div style="flex:1;min-width:280px;">
+                <h4 style="margin:0 0 8px;font-size:13px;font-weight:600;color:#3b82f6;">📥 Bước 1: Tải file mẫu</h4>
+                <form method="GET" action="/dao-tao/dao-tao/diem/lop/{{ $studentClass->id }}/import/template" style="display:flex;gap:8px;align-items:end;">
+                    <select name="subject_id" class="form-select" required style="flex:1;font-size:12px;padding:8px 10px;">
+                        <option value="">— Chọn môn —</option>
+                        @if(!empty($hasNoSubjects))
+                        @else
+                        @php
+                            $uniqueSubjects = $semesters->isNotEmpty() ? \App\Models\ClassSubject::where('student_class_id', $studentClass->id)->with('subject')->get()->unique('subject_id') : collect();
+                        @endphp
+                        @foreach($uniqueSubjects as $cs)
+                        <option value="{{ $cs->subject_id }}">{{ $cs->subject->code ?? '' }} — {{ $cs->subject->name ?? '' }}</option>
+                        @endforeach
+                        @endif
+                    </select>
+                    <button type="submit" class="btn btn-secondary" style="font-size:12px;white-space:nowrap;">
+                        <i class="fa-solid fa-download"></i> Tải mẫu
+                    </button>
+                </form>
+                <p style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">Tải file .xlsx có mã môn + MSSV + tên SV. Điền điểm vào → Save lại.</p>
+            </div>
+
+            {{-- Bước 2: Upload --}}
+            <div style="flex:1;min-width:280px;">
+                <h4 style="margin:0 0 8px;font-size:13px;font-weight:600;color:#059669;">📤 Bước 2: Upload file điểm</h4>
+                <form method="POST" action="/dao-tao/dao-tao/diem/lop/{{ $studentClass->id }}/import" enctype="multipart/form-data" style="display:flex;gap:8px;align-items:end;">
+                    @csrf
+                    <input type="file" name="file" accept=".xlsx,.xls,.csv" required style="flex:1;font-size:12px;padding:6px;border:1px solid #d1d5db;border-radius:6px;">
+                    <input type="hidden" name="auto_detect" value="1">
+                    <button type="submit" class="btn btn-primary" style="font-size:12px;white-space:nowrap;">
+                        <i class="fa-solid fa-upload"></i> Nhập điểm
+                    </button>
+                </form>
+                <p style="font-size:11px;color:var(--text-muted);margin:6px 0 0;">Hệ thống tự nhận diện môn từ mã môn trong file. Không cần chọn lại.</p>
             </div>
         </div>
     </div>
