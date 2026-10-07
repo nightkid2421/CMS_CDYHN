@@ -203,4 +203,9 @@ class AcademicYearController extends Controller
         return redirect()->route('admin.academic-years.index')
             ->with('success', 'Đã xóa năm học.');
     }
+
+    public function show($id)
+    {
+        return redirect()->route('admin.academic-years.edit', $id);
+    }
 }

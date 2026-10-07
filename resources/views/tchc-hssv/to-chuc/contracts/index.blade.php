@@ -32,7 +32,7 @@
                 <td><span class="status-badge {{ $c->status === 'hieu_luc' ? 'status-active' : ($c->status === 'het_han' ? 'status-warning' : ($c->status === 'cham_dut' ? 'status-danger' : '')) }}">{{ $c->status_label }}</span></td>
                 <td style="text-align:right;">
                     <div class="d-flex gap-2 justify-end">
-                        <a href="{{ route('tchc-hssv.tchc.contracts.show', $c) }}" class="btn btn-sm btn-info"><i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ route('tchc-hssv.tchc.contracts.index', $c) }}" class="btn btn-sm btn-info"><i class="fa-solid fa-eye"></i></a>
                         <a href="{{ route('tchc-hssv.tchc.contracts.edit', $c) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a>
                     </div>
                 </td>

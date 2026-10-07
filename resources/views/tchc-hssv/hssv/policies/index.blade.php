@@ -7,7 +7,7 @@
 @section('content')
 <div class="page-header d-flex justify-between align-center">
     <div><h1 class="page-title">Đối tượng chính sách</h1><p class="page-subtitle">SV diện chính sách, miễn giảm, học bổng (HSSV-08)</p></div>
-    <a href="{{ route('tchc-hssv.hssv.policies.create') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm mới</a>
+    <a href="{{ route('tchc-hssv.hssv.policy.assign') }}" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Thêm mới</a>
 </div>
 <div class="card p-0" style="overflow:hidden;">
     <table class="data-table">
@@ -21,7 +21,7 @@
                 <td style="font-size:13px;">{{ $p->start_date?->format('d/m/Y') ?? '—' }}</td>
                 <td style="font-size:13px;">{{ $p->end_date?->format('d/m/Y') ?? 'Vô hạn' }}</td>
                 <td><span class="status-badge {{ $p->status === 'active' ? 'status-active' : 'status-disabled' }}">{{ $p->status === 'active' ? 'Đang hưởng' : 'Hết hạn' }}</span></td>
-                <td style="text-align:right;"><a href="{{ route('tchc-hssv.hssv.policies.edit', $p) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a></td>
+                <td style="text-align:right;"><a href="{{ route('tchc-hssv.hssv.policy.assign', $p) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a></td>
             </tr>
             @empty
             <tr><td colspan="7" class="empty-state"><div class="empty-icon">🏛️</div><div class="empty-text">Chưa có đối tượng chính sách</div></td></tr>

@@ -128,4 +128,11 @@ class DiplomaController extends Controller
         return redirect()->route('dao-tao.tn.diplomas.show', $diploma)
             ->with('success', 'Đã cập nhật văn bằng.');
     }
+
+    public function destroy(\App\Models\Diploma $diploma)
+    {
+        $diploma->delete();
+        return redirect()->route('dao-tao.tn.diplomas.index')
+            ->with('success', 'Đã xóa văn bằng.');
+    }
 }

@@ -138,4 +138,9 @@ class SubjectController extends Controller
         return redirect()->route('dao-tao.dt.subjects.index')
             ->with('success', 'Đã xóa môn học.');
     }
+
+    public function show(Subject $subject)
+    {
+        return redirect()->route('dao-tao.dt.subjects.edit', $subject);
+    }
 }

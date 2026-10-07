@@ -18,6 +18,7 @@ class Staff extends Model
         'photo', 'staff_type', 'education_level', 'academic_rank',
         'specialization', 'organization_id', 'position_id', 'status',
         'joined_date', 'left_date', 'note', 'created_by', 'updated_by',
+        'google_drive_folder_id', 'google_drive_folder_url',
     ];
 
     protected $casts = [

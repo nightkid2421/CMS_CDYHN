@@ -124,4 +124,9 @@ class SemesterController extends Controller
         return redirect()->route('dao-tao.dt.semesters.index')
             ->with('success', 'Đã xóa học kỳ.');
     }
+
+    public function show(Semester $semester)
+    {
+        return redirect()->route('dao-tao.dt.semesters.edit', $semester);
+    }
 }

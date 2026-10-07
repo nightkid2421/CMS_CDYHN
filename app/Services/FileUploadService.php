@@ -3,12 +3,22 @@
 namespace App\Services;
 
 use App\Models\Attachment;
+use App\Models\Staff;
+use App\Models\Student;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class FileUploadService
 {
+    protected GoogleDriveService $googleDriveService;
+
+    public function __construct(GoogleDriveService $googleDriveService)
+    {
+        $this->googleDriveService = $googleDriveService;
+    }
+
     /**
      * Định dạng file cho phép (theo CORE-11)
      */
@@ -23,9 +33,9 @@ class FileUploadService
     ];
 
     /**
-     * Dung lượng tối đa (10MB)
+     * Dung lượng tối đa (20MB)
      */
-    protected int $maxSize = 10 * 1024 * 1024;
+    protected int $maxSize = 20 * 1024 * 1024;
 
     /**
      * Upload file và tạo record Attachment
@@ -52,15 +62,42 @@ class FileUploadService
             );
         }
 
-        // Tạo tên file an toàn (không thể thực thi)
+        $attachableType = $extra['attachable_type'] ?? null;
+        $attachableId = $extra['attachable_id'] ?? null;
+
+        // Ưu tiên lưu lên Google Drive của trường nếu là Staff hoặc Student
+        if ($this->googleDriveService->isConfigured() && in_array($attachableType, [Staff::class, Student::class, 'App\Models\Staff', 'App\Models\Student']) && $attachableId) {
+            $person = $attachableType::find($attachableId);
+            if ($person) {
+                try {
+                    $folderInfo = $this->googleDriveService->ensurePersonFolder($person);
+                    $driveResult = $this->googleDriveService->uploadFile($file, $folderInfo['folder_id']);
+
+                    return Attachment::create(array_merge([
+                        'original_name'      => $file->getClientOriginalName(),
+                        'stored_path'        => $driveResult['file_id'],
+                        'disk'               => 'google_drive',
+                        'mime_type'          => $driveResult['mime_type'],
+                        'size'               => $driveResult['size'],
+                        'uploaded_by'        => auth()->id(),
+                        'drive_file_id'      => $driveResult['file_id'],
+                        'drive_view_url'     => $driveResult['web_view_link'],
+                        'drive_download_url' => $driveResult['web_content_link'],
+                    ], $extra));
+                } catch (\Throwable $e) {
+                    Log::error("Google Drive upload failed, fallback to local: " . $e->getMessage());
+                }
+            }
+        }
+
+        // Fallback: Lưu file local ngoài public root (bảo mật - CORE-11)
         $extension = $file->getClientOriginalExtension();
         $safeName = Str::random(32) . '.' . strtolower($extension);
 
-        // Lưu file ngoài public root (bảo mật - CORE-11)
         $path = $file->storeAs(
             $directory . '/' . date('Y/m'),
             $safeName,
-            'local' // Lưu trong storage/app/ (ngoài public)
+            'local'
         );
 
         // Tạo record attachment
@@ -99,12 +136,16 @@ class FileUploadService
      */
     public function delete(Attachment $attachment): bool
     {
-        Storage::disk($attachment->disk)->delete($attachment->stored_path);
+        if ($attachment->isGoogleDrive() && !empty($attachment->drive_file_id)) {
+            $this->googleDriveService->deleteFile($attachment->drive_file_id);
+        } else {
+            Storage::disk($attachment->disk)->delete($attachment->stored_path);
+        }
         return $attachment->forceDelete();
     }
 
     /**
-     * Lấy đường dẫn thật của file để download
+     * Lấy đường dẫn thật của file để download (cho local disk)
      */
     public function getFilePath(Attachment $attachment): string
     {
@@ -112,10 +153,13 @@ class FileUploadService
     }
 
     /**
-     * Kiểm tra file có tồn tại trên disk không
+     * Kiểm tra file có tồn tại không
      */
     public function exists(Attachment $attachment): bool
     {
+        if ($attachment->isGoogleDrive()) {
+            return !empty($attachment->drive_file_id);
+        }
         return Storage::disk($attachment->disk)->exists($attachment->stored_path);
     }
 }

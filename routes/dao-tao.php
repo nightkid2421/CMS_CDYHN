@@ -19,6 +19,7 @@ use App\Http\Controllers\DaoTao\TimetableController;
 use App\Http\Controllers\DaoTao\ExamScheduleController;
 use App\Http\Controllers\DaoTao\TeachingAssignmentController;
 use App\Http\Controllers\DaoTao\WeeklyScheduleController;
+use App\Http\Controllers\DaoTao\RetakeRegistrationController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(function () {
@@ -157,5 +158,14 @@ Route::prefix('dao-tao')->name('dao-tao.')->middleware('module:DAO_TAO')->group(
             ->parameters(['van-bang' => 'diploma']);
         Route::post('van-bang/{diploma}/receive', [DiplomaController::class, 'markReceived'])->name('diplomas.receive');
         Route::get('tra-cuu', [DiplomaController::class, 'lookup'])->name('diplomas.lookup');
+    });
+
+    // ============================================================
+    // NHÓM C — HỌC LẠI / THI LẠI
+    // ============================================================
+    Route::prefix('hoc-lai-thi-lai')->name('retakes.')->group(function () {
+        Route::get('/', [RetakeRegistrationController::class, 'index'])->name('index');
+        Route::post('/chuyen', [RetakeRegistrationController::class, 'transferToAccountant'])->name('transfer');
+        Route::post('/chuyen-hang-loat', [RetakeRegistrationController::class, 'batchTransfer'])->name('batch-transfer');
     });
 });

@@ -10,6 +10,8 @@ class Teacher extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = 'staff';
+
     protected $fillable = [
         'code', 'full_name', 'phone', 'email', 'department',
         'specialization', 'status', 'note', 'staff_id', 'created_by',

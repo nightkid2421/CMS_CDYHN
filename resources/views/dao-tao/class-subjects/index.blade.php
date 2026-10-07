@@ -28,7 +28,7 @@
                 <td><span class="status-badge {{ $cs->status === 'active' ? 'status-active' : ($cs->status === 'completed' ? 'status-info' : 'status-danger') }}">{{ $cs->status_label }}</span></td>
                 <td style="text-align:right;">
                     <div class="d-flex gap-2 justify-end">
-                        <a href="{{ route('dao-tao.dt.grades.create', $cs) }}" class="btn btn-sm btn-success" title="Nhập điểm"><i class="fa-solid fa-pencil"></i></a>
+                        <a href="{{ route('dao-tao.dt.grades.class-overview', $cs) }}" class="btn btn-sm btn-success" title="Nhập điểm"><i class="fa-solid fa-pencil"></i></a>
                         <a href="{{ route('dao-tao.dt.class-subjects.edit', $cs) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a>
                     </div>
                 </td>

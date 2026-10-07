@@ -100,6 +100,11 @@ class User extends Authenticatable
     /** Kiểm tra có quyền truy cập nhóm menu không */
     public function hasModuleGroupAccess(string $groupCode): bool
     {
+        // Nếu user là Super Admin hoặc không bị giới hạn nhóm menu cụ thể -> có quyền với tất cả nhóm thuộc module được cấp
+        if ($this->isSuperAdmin() || !$this->moduleGroups()->exists()) {
+            return true;
+        }
+
         return $this->moduleGroups()
             ->where('code', $groupCode)
             ->where('is_active', true)
@@ -157,5 +162,17 @@ class User extends Authenticatable
     public function isSuperAdmin(): bool
     {
         return $this->hasRole('super_admin');
+    }
+
+    /** Kiểm tra quyền Kế toán trưởng / Trưởng phòng KHTC (hoặc Super Admin) */
+    public function isChiefAccountant(): bool
+    {
+        return $this->isSuperAdmin() || $this->hasAnyRole(['super_admin', 'truong_phong', 'ke_toan_truong', 'admin', 'ke_toan_truong_khtc']);
+    }
+
+    /** Danh sách Lead / Thí sinh được phân công cho TVV */
+    public function assignedCandidates()
+    {
+        return $this->hasMany(AdmissionCandidate::class, 'assigned_user_id');
     }
 }

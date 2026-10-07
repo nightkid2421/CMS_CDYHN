@@ -14,6 +14,7 @@ class Attachment extends Model
         'attachable_type', 'attachable_id', 'category',
         'original_name', 'stored_path', 'disk', 'mime_type',
         'size', 'version', 'description', 'uploaded_by',
+        'drive_file_id', 'drive_view_url', 'drive_download_url',
     ];
 
     protected $casts = [
@@ -36,6 +37,17 @@ class Attachment extends Model
     }
 
     // ========== HELPERS ==========
+
+    public function isGoogleDrive(): bool
+    {
+        return $this->disk === 'google_drive' || !empty($this->drive_file_id);
+    }
+
+    /** Lấy URL xem online */
+    public function getViewUrl(): ?string
+    {
+        return $this->drive_view_url;
+    }
 
     /** Lấy URL tải file */
     public function getDownloadUrl(): string

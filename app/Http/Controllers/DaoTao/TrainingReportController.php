@@ -124,14 +124,14 @@ class TrainingReportController extends Controller
         // ── TOP 5 GV DẠY NHIỀU BUỔI NHẤT (tuần này) ──
         $weekStart = now()->startOfWeek(Carbon::MONDAY)->format('Y-m-d');
         $topTeachers = DB::table('weekly_schedules')
-            ->join('teachers', 'weekly_schedules.teacher_id', '=', 'teachers.id')
+            ->join('staff', 'weekly_schedules.teacher_id', '=', 'staff.id')
             ->where('weekly_schedules.week_start_date', $weekStart)
             ->select(
-                'teachers.full_name',
-                'teachers.code',
+                'staff.full_name',
+                'staff.staff_code as code',
                 DB::raw('COUNT(*) as sessions_count')
             )
-            ->groupBy('teachers.full_name', 'teachers.code')
+            ->groupBy('staff.full_name', 'staff.staff_code')
             ->orderByDesc('sessions_count')
             ->limit(5)
             ->get();

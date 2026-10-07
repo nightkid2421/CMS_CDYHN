@@ -47,6 +47,12 @@ class StudentClass extends Model
 
     // ========== HELPERS ==========
 
+    /** Tên ngành đào tạo */
+    public function getMajorNameAttribute(): string
+    {
+        return $this->trainingProgramModel?->name ?? $this->training_program ?? $this->organization?->name ?? 'Chưa xác định';
+    }
+
     /** Tên hiển thị đầy đủ: "Điều dưỡng K24A (Nhóm A)" */
     public function getDisplayNameAttribute(): string
     {

@@ -9,9 +9,14 @@
 @endsection
 
 @section('content')
-<div class="page-header">
-    <h1 class="page-title">Nhật ký hoạt động</h1>
-    <p class="page-subtitle">Theo dõi mọi thay đổi trên hệ thống (CORE-08)</p>
+<div class="page-header d-flex justify-between align-center">
+    <div>
+        <h1 class="page-title">Nhật ký hoạt động</h1>
+        <p class="page-subtitle">Theo dõi mọi thay đổi trên hệ thống (CORE-08)</p>
+    </div>
+    <a href="{{ route('admin.audit-logs.export', request()->query()) }}" class="btn btn-outline-primary btn-sm">
+        <i class="fa-solid fa-file-arrow-down"></i> Xuất CSV
+    </a>
 </div>
 
 {{-- Filters --}}

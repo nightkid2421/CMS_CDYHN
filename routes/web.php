@@ -62,7 +62,14 @@ Route::middleware(['auth'])->group(function () {
         // ============================================================
         Route::post('attachments/upload', [AttachmentController::class, 'upload'])->name('attachments.upload');
         Route::get('attachments/{attachment}/download', [AttachmentController::class, 'download'])->name('attachments.download');
+        Route::get('attachments/drive-folder/{type}/{id}', [AttachmentController::class, 'openDriveFolder'])->name('attachments.drive-folder');
         Route::delete('attachments/{attachment}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
+
+        // ============================================================
+        // GOOGLE DRIVE AUTH & STATUS
+        // ============================================================
+        Route::get('google-drive/connect', [\App\Http\Controllers\GoogleDriveAuthController::class, 'connect'])->name('google-drive.connect');
+        Route::get('google-drive/status', [\App\Http\Controllers\GoogleDriveAuthController::class, 'status'])->name('google-drive.status');
 
         // ============================================================
         // ADMIN ROUTES (Super Admin)
@@ -109,5 +116,23 @@ Route::middleware(['auth'])->group(function () {
         // MODULE ĐÀO TẠO ROUTES
         // ============================================================
         require __DIR__ . '/dao-tao.php';
+
+        // ============================================================
+        // MODULE TUYỂN SINH ROUTES
+        // ============================================================
+        require __DIR__ . '/tuyen-sinh.php';
+
+        // ============================================================
+        // MODULE KẾ TOÁN - TÀI CHÍNH ROUTES (KT_TC)
+        // ============================================================
+        require __DIR__ . '/ke-toan.php';
     });
 });
+
+// ============================================================
+// PUBLIC ROUTES — Tra cứu xác thực Giấy báo trúng tuyển qua mã QR
+// ============================================================
+Route::get('/tra-cuu-giay-bao/{token}', [App\Http\Controllers\TuyenSinh\PublicVerifyController::class, 'verify'])->name('tuyen-sinh.verify');
+
+// GOOGLE DRIVE OAUTH CALLBACK
+Route::get('google-drive/callback', [\App\Http\Controllers\GoogleDriveAuthController::class, 'callback'])->name('google-drive.callback');

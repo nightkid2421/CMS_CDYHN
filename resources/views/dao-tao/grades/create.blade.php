@@ -14,7 +14,7 @@
     <span><strong>Đạt:</strong> ≥ 5.0</span>
 </div>
 
-<form method="POST" action="{{ route('dao-tao.dt.grades.store', $classSubject) }}">@csrf
+<form method="POST" action="{{ route('dao-tao.dt.grades.store-config', $classSubject) }}">@csrf
 <div class="card p-0" style="overflow:hidden;">
     <table class="data-table">
         <thead>

@@ -22,7 +22,7 @@
                 <td style="font-size:13px;font-weight:600;">{{ $a->newPosition?->name ?? '—' }}</td>
                 <td style="font-size:13px;">{{ $a->decision_date?->format('d/m/Y') }}</td>
                 <td style="font-family:var(--font-mono);font-size:12px;">{{ $a->decision_number ?? '—' }}</td>
-                <td style="text-align:right;"><a href="{{ route('tchc-hssv.tchc.assignments.show', $a) }}" class="btn btn-sm btn-info"><i class="fa-solid fa-eye"></i></a></td>
+                <td style="text-align:right;"><a href="{{ route('tchc-hssv.tchc.assignments.index', $a) }}" class="btn btn-sm btn-info"><i class="fa-solid fa-eye"></i></a></td>
             </tr>
             @empty
             <tr><td colspan="8" class="empty-state"><div class="empty-icon">🔄</div><div class="empty-text">Chưa có bổ nhiệm/điều chuyển</div></td></tr>

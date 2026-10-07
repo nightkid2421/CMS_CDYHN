@@ -56,10 +56,27 @@
         <div class="dashboard-grid">
             @foreach($modules as $module)
             @php
-                $moduleUrl = '/' . $module->route_prefix;
-                $hasRoutes = in_array($module->code, ['TCHC', 'TCHC_HSSV', 'HSSV', 'DAO_TAO']);
+                switch ($module->code) {
+                    case 'KT_TC':
+                        $moduleUrl = route('ke-toan.index');
+                        break;
+                    case 'TUYEN_SINH':
+                        $moduleUrl = route('tuyen-sinh.index');
+                        break;
+                    case 'DAO_TAO':
+                        $moduleUrl = route('dao-tao.dt.programs.index');
+                        break;
+                    case 'HSSV':
+                        $moduleUrl = route('tchc-hssv.hssv.students.index');
+                        break;
+                    case 'TCHC':
+                        $moduleUrl = route('tchc-hssv.tchc.staff.index');
+                        break;
+                    default:
+                        $moduleUrl = '/' . $module->route_prefix;
+                }
             @endphp
-            <a href="{{ $hasRoutes ? $moduleUrl : 'javascript:void(0)' }}" class="card stat-card" style="text-decoration:none;color:inherit;border-top:4px solid {{ $module->color ?? '#3498db' }};{{ !$hasRoutes ? 'opacity:0.6;' : '' }}" @if(!$hasRoutes) onclick="alert('Module {{ $module->name }} đang phát triển, sẽ ra mắt sớm!')" @endif>
+            <a href="{{ $moduleUrl }}" class="card stat-card" style="text-decoration:none;color:inherit;border-top:4px solid {{ $module->color ?? '#3498db' }};">
                 <div class="d-flex align-center gap-4">
                     <div class="stat-icon" style="background:{{ $module->color ?? '#3498db' }}15;">
                         @switch($module->icon)
@@ -73,7 +90,7 @@
                         @endswitch
                     </div>
                     <div>
-                        <div style="font-size:16px;font-weight:700;color:var(--text-primary);">{{ $module->name }}@if(!$hasRoutes) <span style="font-size:10px;color:var(--text-muted);font-weight:400;"> (Coming Soon)</span>@endif</div>
+                        <div style="font-size:16px;font-weight:700;color:var(--text-primary);">{{ $module->name }}</div>
                         <div class="stat-label">{{ $module->description }}</div>
                     </div>
                 </div>

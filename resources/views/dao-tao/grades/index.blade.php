@@ -21,7 +21,7 @@
                 <td style="font-size:13px;">{{ $cs->semester?->display_name }}</td>
                 <td style="font-size:13px;">{{ $cs->teacher?->full_name ?? '—' }}</td>
                 <td style="text-align:center;"><span class="status-badge {{ $cs->grades_count > 0 ? 'status-active' : '' }}">{{ $cs->grades_count }} SV</span></td>
-                <td style="text-align:right;"><a href="{{ route('dao-tao.dt.grades.create', $cs) }}" class="btn btn-sm btn-success"><i class="fa-solid fa-pencil"></i> Nhập điểm</a></td>
+                <td style="text-align:right;"><a href="{{ route('dao-tao.dt.grades.class-overview', $cs) }}" class="btn btn-sm btn-success"><i class="fa-solid fa-pencil"></i> Nhập điểm</a></td>
             </tr>
             @empty
             <tr><td colspan="6" class="empty-state"><div class="empty-icon">📝</div><div class="empty-text">Chưa có phân công nào</div></td></tr>

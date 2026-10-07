@@ -7,8 +7,10 @@
     <meta name="description" content="CMS Quản trị nội bộ - Trường Cao đẳng Y Hà Nội">
     <title>@yield('title', 'Dashboard') — CMS CĐYHN</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
     @stack('styles')
 </head>
 <body>
@@ -49,48 +51,148 @@
                                 $groupOnclick = "showComingSoon('{$group->name}')";
                                 $isGroupActive = false;
 
-                                if ($module->code === 'TCHC' || $module->code === 'TCHC_HSSV') {
+                                // === MODULE TCHC (Hành chính) ===
+                                if ($module->code === 'TCHC') {
+                                    switch ($group->code) {
+                                        case 'CONG_VAN':
+                                            $groupUrl = route('tchc-hssv.congvan.incoming.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/cong-van*');
+                                            break;
+                                        case 'CO_CAU':
+                                            $groupUrl = route('tchc-hssv.tchc.organizations.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/co-cau*');
+                                            break;
+                                        case 'CAN_BO':
+                                            $groupUrl = route('tchc-hssv.tchc.staff.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/can-bo*') || request()->is('tchc-hssv/to-chuc/qua-trinh*');
+                                            break;
+                                        case 'HOP_DONG':
+                                            $groupUrl = route('tchc-hssv.tchc.contracts.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/hop-dong*');
+                                            break;
+                                        case 'BAO_CAO_TCHC':
+                                        case 'BAO_CAO':
+                                            $groupUrl = route('tchc-hssv.tchc.reports.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/bao-cao*');
+                                            break;
+                                        case 'DANH_GIA':
+                                            $groupUrl = route('tchc-hssv.tchc.evaluations.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/danh-gia*');
+                                            break;
+                                        case 'CSVC':
+                                            $groupUrl = route('tchc-hssv.tchc.facilities.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/to-chuc/csvc*');
+                                            break;
+                                    }
+                                }
+
+                                // === MODULE TCHC_HSSV (legacy combined module) ===
+                                if ($module->code === 'TCHC_HSSV') {
                                     switch ($group->code) {
                                         case 'TCHC':
                                             $groupUrl = route('tchc-hssv.tchc.organizations.index');
                                             $groupOnclick = '';
                                             $isGroupActive = request()->is('tchc-hssv/to-chuc*');
                                             break;
+                                        case 'HSSV':
+                                        case 'HSSV_QLSV':
+                                            $groupUrl = route('tchc-hssv.hssv.dashboard');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv*');
+                                            break;
                                         case 'CONG_VAN':
                                             $groupUrl = route('tchc-hssv.congvan.incoming.index');
                                             $groupOnclick = '';
                                             $isGroupActive = request()->is('tchc-hssv/cong-van*');
                                             break;
-                                        case 'HSSV':
-                                            $groupUrl = route('tchc-hssv.hssv.students.index');
-                                            $groupOnclick = '';
-                                            $isGroupActive = request()->is('tchc-hssv/hssv*');
-                                            break;
                                     }
                                 }
 
+                                // === MODULE HSSV (Học sinh - Sinh viên) ===
                                 if ($module->code === 'HSSV') {
                                     switch ($group->code) {
-                                        case 'HSSV':
                                         case 'HSSV_QLSV':
+                                        case 'SINH_VIEN':
+                                        case 'DASHBOARD':
+                                        case 'TONG_QUAN':
                                             $groupUrl = route('tchc-hssv.hssv.students.index');
                                             $groupOnclick = '';
-                                            $isGroupActive = request()->is('tchc-hssv/hssv*') && !request()->is('tchc-hssv/hssv/khoa-hoc*') && !request()->is('tchc-hssv/hssv/lop-hoc*');
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/sinh-vien*') || request()->is('tchc-hssv/hssv/dashboard*') || request()->is('tchc-hssv/hssv/khoa-hoc*') || request()->is('tchc-hssv/hssv/lop-hoc*');
                                             break;
                                         case 'HSSV_HOCVU':
+                                        case 'HOC_VU':
+                                            $groupUrl = route('tchc-hssv.hssv.conduct.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/ren-luyen*') || request()->is('tchc-hssv/hssv/khen-thuong*') || request()->is('tchc-hssv/hssv/ky-luat*') || request()->is('tchc-hssv/hssv/quyet-dinh*') || request()->is('tchc-hssv/hssv/yeu-cau*') || request()->is('tchc-hssv/hssv/chinh-sach*');
+                                            break;
+                                        case 'LOP_HOC':
+                                            $groupUrl = route('tchc-hssv.hssv.classes.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/lop-hoc*');
+                                            break;
+                                        case 'KHOA_HOC':
                                             $groupUrl = route('tchc-hssv.hssv.batches.index');
                                             $groupOnclick = '';
-                                            $isGroupActive = request()->is('tchc-hssv/hssv/khoa-hoc*') || request()->is('tchc-hssv/hssv/lop-hoc*');
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/khoa-hoc*');
+                                            break;
+                                        case 'REN_LUYEN':
+                                            $groupUrl = route('tchc-hssv.hssv.conduct.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/ren-luyen*');
+                                            break;
+                                        case 'KHEN_THUONG':
+                                            $groupUrl = route('tchc-hssv.hssv.rewards.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/khen-thuong*');
+                                            break;
+                                        case 'KY_LUAT':
+                                            $groupUrl = route('tchc-hssv.hssv.discipline.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/ky-luat*');
+                                            break;
+                                        case 'QUYET_DINH':
+                                            $groupUrl = route('tchc-hssv.hssv.decisions.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/quyet-dinh*');
+                                            break;
+                                        case 'YEU_CAU':
+                                            $groupUrl = route('tchc-hssv.hssv.requests.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/yeu-cau*');
+                                            break;
+                                        case 'CHINH_SACH':
+                                            $groupUrl = route('tchc-hssv.hssv.policy.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/chinh-sach*');
+                                            break;
+                                        case 'BAO_CAO_HSSV':
+                                        case 'BAO_CAO':
+                                            $groupUrl = route('tchc-hssv.hssv.reports.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tchc-hssv/hssv/bao-cao*');
                                             break;
                                     }
                                 }
 
+                                // === MODULE DAO_TAO ===
                                 if ($module->code === 'DAO_TAO') {
                                     switch ($group->code) {
                                         case 'DAO_TAO_CHINH':
                                             $groupUrl = route('dao-tao.dt.programs.index');
                                             $groupOnclick = '';
-                                            $isGroupActive = request()->is('dao-tao/dao-tao*');
+                                            $isGroupActive = request()->is('dao-tao/dao-tao*') && !request()->is('dao-tao/dao-tao/hoc-lai-thi-lai*');
+                                            break;
+                                        case 'HOC_LAI_THI_LAI':
+                                            $groupUrl = route('dao-tao.retakes.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('dao-tao/hoc-lai-thi-lai*');
                                             break;
                                         case 'TOT_NGHIEP':
                                             $groupUrl = route('dao-tao.tn.batches.index');
@@ -99,74 +201,184 @@
                                             break;
                                     }
                                 }
+
+                                // === MODULE TUYEN_SINH ===
+                                if ($module->code === 'TUYEN_SINH') {
+                                    switch ($group->code) {
+                                        case 'DU_TUYEN':
+                                            $groupUrl = route('tuyen-sinh.candidates.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tuyen-sinh/candidates*');
+                                            break;
+                                        case 'LE_PHI':
+                                            $groupUrl = route('tuyen-sinh.application-fees.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tuyen-sinh/application-fees*');
+                                            break;
+                                        case 'HO_SO':
+                                            $groupUrl = route('tuyen-sinh.profiles.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tuyen-sinh/admission-profiles*');
+                                            break;
+                                        case 'GIAY_BAO':
+                                            $groupUrl = route('tuyen-sinh.notices.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tuyen-sinh/admission-notices*');
+                                            break;
+                                        case 'BAO_CAO':
+                                            $groupUrl = route('tuyen-sinh.reports.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('tuyen-sinh/reports*');
+                                            break;
+                                    }
+                                }
+
+                                // === MODULE KT_TC (Kế toán - Tài chính) ===
+                                if ($module->code === 'KT_TC') {
+                                    switch ($group->code) {
+                                        case 'THU_NHAP_HOC':
+                                            $groupUrl = route('ke-toan.enrollment-fees.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/nhap-hoc*');
+                                            break;
+                                        case 'THU_SINH_VIEN':
+                                            $groupUrl = route('ke-toan.semester-fees.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/hoc-phi-ky*');
+                                            break;
+                                        case 'THU_HOC_LAI_THI_LAI':
+                                            $groupUrl = route('ke-toan.retake-fees.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/hoc-lai-thi-lai*');
+                                            break;
+                                        case 'CONG_NO':
+                                            $groupUrl = route('ke-toan.debts.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/cong-no*');
+                                            break;
+                                        case 'PHIEU_THU':
+                                            $groupUrl = route('ke-toan.receipts.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/phieu-thu*');
+                                            break;
+                                        case 'BIEU_PHI':
+                                            $groupUrl = route('ke-toan.catalogs.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/bieu-phi*');
+                                            break;
+                                        case 'NHAC_NO':
+                                            $groupUrl = route('ke-toan.notifications.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/nhac-no*');
+                                            break;
+                                        case 'THU_DICH_VU':
+                                            $groupUrl = route('ke-toan.service-fees.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/thu-dich-vu*');
+                                            break;
+                                        case 'DOI_SOAT_NGAN_HANG':
+                                            $groupUrl = route('ke-toan.reconciliation.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/doi-soat-ngan-hang*');
+                                            break;
+                                        case 'IMPORT_KHOA_CU':
+                                            $groupUrl = route('ke-toan.historical-import.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/import-khoa-cu*');
+                                            break;
+                                        case 'KY_KE_TOAN':
+                                            $groupUrl = route('ke-toan.periods.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/ky-ke-toan*');
+                                            break;
+                                        case 'BAO_CAO_TAI_CHINH':
+                                            $groupUrl = route('ke-toan.reports.index');
+                                            $groupOnclick = '';
+                                            $isGroupActive = request()->is('ke-toan/bao-cao*');
+                                            break;
+                                    }
+                                }
                             @endphp
                             <a href="{{ $groupUrl }}" class="menu-item {{ $isGroupActive ? 'active' : '' }} {{ $groupOnclick ? 'menu-coming-soon' : '' }}" title="{{ $group->name }}" @if($groupOnclick) onclick="{{ $groupOnclick }}" @endif>
                                 <span class="menu-icon">
-                                    @switch($group->icon)
-                                        @case('building') <i class="fa-solid fa-building"></i> @break
-                                        @case('graduation-cap') <i class="fa-solid fa-graduation-cap"></i> @break
-                                        @case('file-text') <i class="fa-solid fa-file-lines"></i> @break
-                                        @case('book-open') <i class="fa-solid fa-book-open"></i> @break
-                                        @case('award') <i class="fa-solid fa-award"></i> @break
-                                        @case('clipboard-list') <i class="fa-solid fa-clipboard-list"></i> @break
-                                        @default <i class="fa-solid fa-folder"></i>
-                                    @endswitch
+                                    @php
+                                        $cleanIcon = preg_replace('/^(fa[srbld]?\s+fa-|fa-)/', '', trim($group->icon ?? ''));
+                                        $iconClass = match($cleanIcon) {
+                                            'sitemap' => 'fa-sitemap',
+                                            'users' => 'fa-users',
+                                            'user-tie' => 'fa-user-tie',
+                                            'file-signature' => 'fa-file-signature',
+                                            'clipboard-check' => 'fa-clipboard-check',
+                                            'clipboard-list' => 'fa-clipboard-list',
+                                            'building' => 'fa-building',
+                                            'graduation-cap', 'user-graduate' => 'fa-graduation-cap',
+                                            'file-text', 'file-lines' => 'fa-file-lines',
+                                            'book-open' => 'fa-book-open',
+                                            'award' => 'fa-award',
+                                            'list-check' => 'fa-list-check',
+                                            'folder-open' => 'fa-folder-open',
+                                            'certificate' => 'fa-certificate',
+                                            'chart-pie', 'chart-line', 'chart-bar' => 'fa-chart-pie',
+                                            'cash-register' => 'fa-cash-register',
+                                            'users-rectangle' => 'fa-users-rectangle',
+                                            'file-invoice-dollar' => 'fa-file-invoice-dollar',
+                                            'receipt' => 'fa-receipt',
+                                            'bell' => 'fa-bell',
+                                            'chalkboard-user' => 'fa-chalkboard-user',
+                                            'star' => 'fa-star',
+                                            'gavel' => 'fa-gavel',
+                                            'file-contract' => 'fa-file-contract',
+                                            'envelope-open-text', 'envelope' => 'fa-envelope-open-text',
+                                            'hand-holding-heart' => 'fa-hand-holding-heart',
+                                            'wrench', 'cog', 'cogs' => 'fa-wrench',
+                                            default => $cleanIcon ? "fa-{$cleanIcon}" : 'fa-folder'
+                                        };
+                                    @endphp
+                                    <i class="fa-solid {{ $iconClass }}"></i>
                                 </span>
                                 <span>{{ $group->name }}</span>
                             </a>
-                            {{-- Sub-menu: HSSV Quản lý SV --}}
-                            @if($module->code === 'HSSV' && $group->code === 'HSSV_QLSV' && $isGroupActive)
+                            {{-- Sub-menu cho nhóm HSSV --}}
+                            @if(($module->code === 'TCHC_HSSV' || $module->code === 'HSSV') && in_array($group->code, ['HSSV', 'HSSV_QLSV', 'SINH_VIEN', 'DASHBOARD']) && $isGroupActive)
+                            <a href="{{ route('tchc-hssv.hssv.dashboard') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/dashboard*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-chart-pie"></i></span><span>Tổng quan HSSV</span>
+                            </a>
                             <a href="{{ route('tchc-hssv.hssv.students.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/sinh-vien*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-user-graduate"></i></span><span>Sinh viên</span>
+                                <span class="menu-icon"><i class="fa-solid fa-user-graduate"></i></span><span>Hồ sơ Sinh viên</span>
                             </a>
-                            <a href="{{ route('tchc-hssv.hssv.decisions.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/quyet-dinh*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-file-signature"></i></span><span>Quyết định</span>
+                            <a href="{{ route('tchc-hssv.hssv.batches.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/khoa-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-calendar-days"></i></span><span>Khóa học</span>
                             </a>
-                            <a href="{{ route('tchc-hssv.hssv.requests.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/yeu-cau*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-envelope-open-text"></i></span><span>Yêu cầu SV</span>
+                            <a href="{{ route('tchc-hssv.hssv.classes.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/lop-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-users-rectangle"></i></span><span>Lớp học</span>
                             </a>
+                            @endif
+                            {{-- Sub-menu cho nhóm Học vụ --}}
+                            @if(($module->code === 'HSSV') && in_array($group->code, ['HSSV_HOCVU', 'HOC_VU']) && $isGroupActive)
                             <a href="{{ route('tchc-hssv.hssv.conduct.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/ren-luyen*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-star"></i></span><span>Điểm rèn luyện</span>
                             </a>
+                            <a href="{{ route('tchc-hssv.hssv.rewards.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/khen-thuong*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-award"></i></span><span>Khen thưởng</span>
+                            </a>
+                            <a href="{{ route('tchc-hssv.hssv.discipline.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/ky-luat*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-gavel"></i></span><span>Kỷ luật SV</span>
+                            </a>
+                            <a href="{{ route('tchc-hssv.hssv.decisions.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/quyet-dinh*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-file-contract"></i></span><span>Quyết định SV</span>
+                            </a>
+                            <a href="{{ route('tchc-hssv.hssv.requests.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/yeu-cau*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-envelope-open-text"></i></span><span>Đơn / Yêu cầu</span>
+                            </a>
+                            <a href="{{ route('tchc-hssv.hssv.policy.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/chinh-sach*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-hand-holding-heart"></i></span><span>Chính sách SV</span>
+                            </a>
                             <a href="{{ route('tchc-hssv.hssv.reports.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/bao-cao*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-chart-pie"></i></span><span>Báo cáo HSSV</span>
-                            </a>
-                            @endif
-                            {{-- Sub-menu: HSSV Học vụ --}}
-                            @if($module->code === 'HSSV' && $group->code === 'HSSV_HOCVU' && $isGroupActive)
-                            <a href="{{ route('tchc-hssv.hssv.batches.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/khoa-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-calendar-days"></i></span><span>Khóa học</span>
-                            </a>
-                            <a href="{{ route('tchc-hssv.hssv.classes.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/lop-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-users-rectangle"></i></span><span>Lớp học</span>
-                            </a>
-                            @endif
-                            {{-- Sub-menu: Khóa & Lớp cho nhóm HSSV (compat cũ) --}}
-                            @if(($module->code === 'TCHC' || $module->code === 'TCHC_HSSV') && $group->code === 'HSSV' && $isGroupActive)
-                            <a href="{{ route('tchc-hssv.hssv.batches.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/khoa-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-calendar-days"></i></span><span>Khóa học</span>
-                            </a>
-                            <a href="{{ route('tchc-hssv.hssv.classes.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/hssv/lop-hoc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-users-rectangle"></i></span><span>Lớp học</span>
-                            </a>
-                            @endif
-                            {{-- Sub-menu: Đánh giá & CSVC & Nhân viên cho nhóm TCHC --}}
-                            @if(($module->code === 'TCHC' || $module->code === 'TCHC_HSSV') && $group->code === 'TCHC' && $isGroupActive)
-                            <a href="{{ route('tchc-hssv.tchc.staff.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/to-chuc/can-bo*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-users"></i></span><span>Nhân viên</span>
-                            </a>
-                            <a href="{{ route('tchc-hssv.tchc.evaluations.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/to-chuc/danh-gia*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-clipboard-check"></i></span><span>Đánh giá CB</span>
-                            </a>
-                            <a href="{{ route('tchc-hssv.tchc.facilities.index') }}" class="menu-item menu-sub {{ request()->is('tchc-hssv/to-chuc/csvc*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-school"></i></span><span>Cơ sở vật chất</span>
+                                <span class="menu-icon"><i class="fa-solid fa-chart-line"></i></span><span>Báo cáo HSSV</span>
                             </a>
                             @endif
                             {{-- Sub-menu: Đào tạo chính --}}
                             @if($module->code === 'DAO_TAO' && $group->code === 'DAO_TAO_CHINH' && $isGroupActive)
-                            <a href="{{ route('dao-tao.dt.reports.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/bao-cao*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
-                                <span class="menu-icon"><i class="fa-solid fa-chart-bar"></i></span><span>Báo cáo ĐT</span>
-                            </a>
                             <a href="{{ route('dao-tao.dt.programs.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/chuong-trinh*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-list-ol"></i></span><span>CTĐT</span>
                             </a>
@@ -176,13 +388,16 @@
                             <a href="{{ route('dao-tao.dt.semesters.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/hoc-ky*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-calendar"></i></span><span>Học kỳ</span>
                             </a>
-                            <a href="{{ route('dao-tao.dt.teaching.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/phan-cong-gd*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                            <a href="{{ route('dao-tao.dt.class-subjects.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/phan-cong*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-chalkboard-user"></i></span><span>Phân công GD</span>
                             </a>
                             <a href="{{ route('dao-tao.dt.grades.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/diem*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-marker"></i></span><span>Điểm</span>
                             </a>
-                            <a href="{{ route('dao-tao.dt.timetable.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/thoi-khoa-bieu*') || request()->is('dao-tao/dao-tao/tkb*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                            <a href="{{ route('dao-tao.dt.reports.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/bao-cao*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
+                                <span class="menu-icon"><i class="fa-solid fa-chart-bar"></i></span><span>Báo cáo ĐT</span>
+                            </a>
+                            <a href="{{ route('dao-tao.dt.timetable.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/thoi-khoa-bieu*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
                                 <span class="menu-icon"><i class="fa-solid fa-calendar-week"></i></span><span>TKB</span>
                             </a>
                             <a href="{{ route('dao-tao.dt.exams.index') }}" class="menu-item menu-sub {{ request()->is('dao-tao/dao-tao/lich-thi*') ? 'active' : '' }}" style="padding-left:40px;font-size:13px;">
@@ -204,7 +419,26 @@
                             @endif
                         @endforeach
                     @else
-                        <a href="javascript:void(0)" class="menu-item menu-coming-soon" onclick="showComingSoon('{{ $module->name }}')">
+                        {{-- Module không có groups → link trực tiếp đến trang chính của module --}}
+                        @php
+                            $moduleUrl = 'javascript:void(0)';
+                            $moduleOnclick = "showComingSoon('{$module->name}')";
+                            $isModuleActive = false;
+
+                            switch ($module->code) {
+                                case 'KT_TC':
+                                    $moduleUrl = route('ke-toan.index');
+                                    $moduleOnclick = '';
+                                    $isModuleActive = request()->is('ke-toan*');
+                                    break;
+                                case 'TUYEN_SINH':
+                                    $moduleUrl = route('tuyen-sinh.index');
+                                    $moduleOnclick = '';
+                                    $isModuleActive = request()->is('tuyen-sinh*');
+                                    break;
+                            }
+                        @endphp
+                        <a href="{{ $moduleUrl }}" class="menu-item {{ $isModuleActive ? 'active' : '' }} {{ $moduleOnclick ? 'menu-coming-soon' : '' }}" @if($moduleOnclick) onclick="{{ $moduleOnclick }}" @endif>
                             <span class="menu-icon">
                                 @switch($module->icon)
                                     @case('dollar-sign') <i class="fa-solid fa-dollar-sign"></i> @break
@@ -258,6 +492,13 @@
                         <span>Cấu hình</span>
                     </a>
                     @endcan
+
+                    @if(auth()->user()->isSuperAdmin())
+                    <a href="{{ route('google-drive.status') }}" class="menu-item {{ request()->routeIs('google-drive.*') ? 'active' : '' }}">
+                        <span class="menu-icon"><i class="fa-brands fa-google-drive"></i></span>
+                        <span>Google Drive</span>
+                    </a>
+                    @endif
                 </div>
                 @endif
             </nav>
@@ -527,6 +768,7 @@
             setTimeout(() => { toast.style.opacity = '0'; toast.style.transition = 'opacity 0.5s'; setTimeout(() => toast.remove(), 500); }, 3000);
         }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     @stack('scripts')
 </body>
 </html>

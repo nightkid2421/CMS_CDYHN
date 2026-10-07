@@ -154,4 +154,9 @@ class CatalogController extends Controller
         return redirect()->route('admin.catalogs.index', ['type' => $catalog->type])
             ->with('success', "Đã xóa danh mục \"{$catalog->name}\".");
     }
+
+    public function show(Catalog $catalog)
+    {
+        return redirect()->route('admin.catalogs.edit', $catalog);
+    }
 }

@@ -59,7 +59,7 @@ return new class extends Migration
             $table->string('title_template', 200)->comment('VD: SV {student_name} nộp đơn {request_type}');
             $table->text('body_template');
             $table->enum('notification_type', ['action', 'update', 'warning', 'info'])->default('info');
-            $table->json('channels')->default('["in_app"]')->comment('["in_app", "email"]');
+            $table->json('channels')->nullable()->comment('["in_app", "email"]');
             $table->unsignedInteger('deadline_hours')->nullable()->comment('Thời hạn xử lý (giờ)');
             $table->boolean('escalation_enabled')->default(false);
             $table->boolean('groupable')->default(false)->comment('Có gom nhóm không (NTF-12)');

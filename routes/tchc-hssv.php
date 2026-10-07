@@ -25,6 +25,9 @@ use App\Http\Controllers\TchcHssv\BatchController;
 use App\Http\Controllers\TchcHssv\StudentClassController;
 use App\Http\Controllers\TchcHssv\EvaluationController;
 use App\Http\Controllers\TchcHssv\FacilityController;
+use App\Http\Controllers\TchcHssv\HssvDashboardController;
+use App\Http\Controllers\TchcHssv\DisciplineRewardController;
+use App\Http\Controllers\TchcHssv\StudentPortalController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCHC,HSSV')->group(function () {
@@ -101,10 +104,15 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
     // ============================================================
     Route::prefix('hssv')->name('hssv.')->group(function () {
 
+        // Dashboard HSSV
+        Route::get('/', [HssvDashboardController::class, 'index'])->name('dashboard');
+
         // Hồ sơ sinh viên (HSSV-01)
         Route::resource('sinh-vien', StudentController::class)
             ->names('students')
             ->parameters(['sinh-vien' => 'student']);
+        Route::get('sinh-vien-mau', [StudentController::class, 'template'])->name('students.template');
+        Route::post('sinh-vien-import', [StudentController::class, 'import'])->name('students.import');
 
         // Hồ sơ nhập học / giấy tờ (HSSV-02)
         Route::get('ho-so-nhap-hoc/{student}', [StudentDocumentController::class, 'checklist'])->name('documents.checklist');
@@ -122,30 +130,47 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
             ->parameters(['yeu-cau' => 'studentRequest']);
 
         // Điểm rèn luyện (HSSV-08)
+        Route::get('ren-luyen/nhap-lop', [ConductScoreController::class, 'classEntry'])->name('conduct.class-entry');
+        Route::post('ren-luyen/nhap-lop', [ConductScoreController::class, 'bulkStore'])->name('conduct.bulk-store');
+        Route::get('ren-luyen/in/{classId}/{semester?}', [ConductScoreController::class, 'printClass'])->name('conduct.print');
+        Route::get('ren-luyen/lop/{studentClass?}', [ConductScoreController::class, 'classEntry']);
         Route::resource('ren-luyen', ConductScoreController::class)
             ->names('conduct')
             ->parameters(['ren-luyen' => 'conductScore'])
             ->except(['show']);
 
+        // Khen thưởng (HSSV-06)
+        Route::get('khen-thuong', [DisciplineRewardController::class, 'rewardIndex'])->name('rewards.index');
+        Route::get('khen-thuong/them', [DisciplineRewardController::class, 'rewardCreate'])->name('rewards.create');
+        Route::post('khen-thuong', [DisciplineRewardController::class, 'rewardStore'])->name('rewards.store');
+        Route::get('khen-thuong/{reward}/sua', [DisciplineRewardController::class, 'rewardEdit'])->name('rewards.edit');
+        Route::put('khen-thuong/{reward}', [DisciplineRewardController::class, 'rewardUpdate'])->name('rewards.update');
+        Route::delete('khen-thuong/{reward}', [DisciplineRewardController::class, 'rewardDestroy'])->name('rewards.destroy');
+
+        // Kỷ luật (HSSV-07)
+        Route::get('ky-luat', [DisciplineRewardController::class, 'disciplineIndex'])->name('discipline.index');
+        Route::get('ky-luat/them', [DisciplineRewardController::class, 'disciplineCreate'])->name('discipline.create');
+        Route::post('ky-luat', [DisciplineRewardController::class, 'disciplineStore'])->name('discipline.store');
+        Route::get('ky-luat/{disciplineRecord}/sua', [DisciplineRewardController::class, 'disciplineEdit'])->name('discipline.edit');
+        Route::put('ky-luat/{disciplineRecord}', [DisciplineRewardController::class, 'disciplineUpdate'])->name('discipline.update');
+        Route::delete('ky-luat/{disciplineRecord}', [DisciplineRewardController::class, 'disciplineDestroy'])->name('discipline.destroy');
+
         // Chính sách miễn giảm (HSSV-10)
         Route::get('chinh-sach', [StudentPolicyController::class, 'index'])->name('policy.index');
         Route::post('chinh-sach/assign', [StudentPolicyController::class, 'assign'])->name('policy.assign');
         Route::delete('chinh-sach/{studentPolicyObject}', [StudentPolicyController::class, 'remove'])->name('policy.remove');
+        Route::post('chinh-sach/{studentPolicyObject}/verify', [StudentPolicyController::class, 'verify'])->name('policy.verify');
 
         // Báo cáo HSSV (HSSV-13)
         Route::get('bao-cao', [StudentReportController::class, 'index'])->name('reports.index');
         Route::get('bao-cao/export', [StudentReportController::class, 'export'])->name('reports.export');
 
-        // ============================================================
-        // KHÓA HỌC (VD: Khóa 2024, Khóa 2025)
-        // ============================================================
+        // KHÓA HỌC
         Route::resource('khoa-hoc', BatchController::class)
             ->names('batches')
             ->parameters(['khoa-hoc' => 'batch']);
 
-        // ============================================================
-        // LỚP HỌC (VD: Điều dưỡng K24A, Dược K24B)
-        // ============================================================
+        // LỚP HỌC
         Route::resource('lop-hoc', StudentClassController::class)
             ->names('classes')
             ->parameters(['lop-hoc' => 'studentClass']);
@@ -153,6 +178,14 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
         // Chuyển lớp / Chuyển khóa
         Route::get('chuyen-lop/{student}', [StudentClassController::class, 'transferForm'])->name('classes.transfer-form');
         Route::post('chuyen-lop/{student}', [StudentClassController::class, 'transfer'])->name('classes.transfer');
+    });
+
+    // ============================================================
+    // NHÓM D — CỔNG THÔNG TIN SINH VIÊN
+    // ============================================================
+    Route::prefix('portal')->name('portal.')->group(function () {
+        Route::get('/', [StudentPortalController::class, 'index'])->name('index');
+        Route::post('/tra-cuu', [StudentPortalController::class, 'lookup'])->name('lookup');
     });
 
     // ============================================================

@@ -3,214 +3,474 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Organization;
-use App\Models\Position;
-use App\Models\Staff;
-use App\Models\Contract;
-use App\Models\Batch;
-use App\Models\StudentClass;
-use App\Models\Student;
-use App\Models\TrainingProgram;
-use App\Models\Subject;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Carbon\Carbon;
 
 class TestDataSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->command->info('>> Tạo dữ liệu test...');
+        $this->command->info('🔄 Bắt đầu tạo dữ liệu test...');
+
+        // Disable FK checks & clean up previous test data
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        DB::table('class_subjects')->truncate();
+        DB::table('students')->truncate();
+        DB::table('student_classes')->truncate();
+        DB::table('subject_training_program')->truncate();
+        DB::table('subjects')->truncate();
+        DB::table('training_programs')->truncate();
+        DB::table('semesters')->truncate();
+        DB::table('academic_years')->truncate();
+        DB::table('staff')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=1');
+        $this->command->info('✅ Xóa dữ liệu test cũ');
 
         // ============================================================
-        // 1. ĐƠN VỊ
+        // 1. TẠO THÊM KHOA ĐIỀU DƯỠNG, Y SĨ ĐA KHOA & Y HỌC CỔ TRUYỀN
         // ============================================================
-        $orgData = [
-            ['code' => 'BGH', 'name' => 'Ban Giám hiệu', 'type' => 'truong', 'sort_order' => 1],
-            ['code' => 'P_TCHC', 'name' => 'Phòng Tổ chức - Hành chính', 'type' => 'phong', 'sort_order' => 2],
-            ['code' => 'P_DT', 'name' => 'Phòng Đào tạo', 'type' => 'phong', 'sort_order' => 3],
-            ['code' => 'P_CTSV', 'name' => 'Phòng Công tác Sinh viên', 'type' => 'phong', 'sort_order' => 4],
-            ['code' => 'P_KHTC', 'name' => 'Phòng Kế hoạch - Tài chính', 'type' => 'phong', 'sort_order' => 5],
-            ['code' => 'K_DUOC', 'name' => 'Khoa Dược', 'type' => 'khoa', 'sort_order' => 6],
-            ['code' => 'K_Y', 'name' => 'Khoa Y', 'type' => 'khoa', 'sort_order' => 7],
-            ['code' => 'K_CSSD', 'name' => 'Khoa Chăm sóc sắc đẹp', 'type' => 'khoa', 'sort_order' => 8],
-        ];
-        $orgs = [];
-        foreach ($orgData as $o) {
-            $orgs[$o['code']] = Organization::firstOrCreate(['code' => $o['code']], array_merge($o, [
-                'status' => 'active', 'effective_from' => '2020-01-01',
-            ]));
+        $kDieuDuong = DB::table('organizations')->where('code', 'K_DD')->value('id');
+        if (!$kDieuDuong) {
+            $kDieuDuong = DB::table('organizations')->insertGetId([
+                'code' => 'K_DD', 'name' => 'Khoa Điều dưỡng', 'parent_id' => 1,
+                'type' => 'khoa', 'status' => 'active', 'sort_order' => 9,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
         }
-        // Xóa TẤT CẢ các khoa cũ, chỉ giữ 3 khoa chính
-        $keepCodes = ['K_DUOC', 'K_Y', 'K_CSSD'];
-        $deleted = Organization::where('type', 'khoa')->whereNotIn('code', $keepCodes)->count();
-        Organization::where('type', 'khoa')->whereNotIn('code', $keepCodes)->delete();
-
-        // Xóa phòng trùng (code cũ từ TchcHssvSeeder)
-        $oldPhongCodes = ['PHONG_HC', 'PHONG_DT', 'PHONG_CTSV', 'PHONG_KTTC', 'PHONG_TS'];
-        $deleted2 = Organization::whereIn('code', $oldPhongCodes)->count();
-        Organization::whereIn('code', $oldPhongCodes)->delete();
-        $this->command->info('   ✅ ' . count($orgs) . ' đơn vị (xóa ' . $deleted . ' khoa + ' . $deleted2 . ' phòng cũ)');
-
-        // ============================================================
-        // 2. CHỨC VỤ
-        // ============================================================
-        $posData = [
-            ['code' => 'HIEU_TRUONG', 'name' => 'Hiệu trưởng', 'group' => 'ban_giam_hieu', 'sort_order' => 1],
-            ['code' => 'PHO_HT', 'name' => 'Phó Hiệu trưởng', 'group' => 'ban_giam_hieu', 'sort_order' => 2],
-            ['code' => 'TRUONG_PHONG', 'name' => 'Trưởng phòng', 'group' => 'quan_ly', 'sort_order' => 3],
-            ['code' => 'TRUONG_KHOA', 'name' => 'Trưởng khoa', 'group' => 'quan_ly', 'sort_order' => 5],
-            ['code' => 'GIANG_VIEN', 'name' => 'Giảng viên', 'group' => 'giang_vien', 'sort_order' => 6],
-            ['code' => 'CHUYEN_VIEN', 'name' => 'Chuyên viên', 'group' => 'nhan_vien', 'sort_order' => 7],
-            ['code' => 'KE_TOAN', 'name' => 'Kế toán', 'group' => 'nhan_vien', 'sort_order' => 8],
-            ['code' => 'VAN_THU', 'name' => 'Văn thư', 'group' => 'nhan_vien', 'sort_order' => 9],
-        ];
-        $positions = [];
-        foreach ($posData as $p) {
-            $positions[$p['code']] = Position::firstOrCreate(['code' => $p['code']], array_merge($p, ['status' => 'active']));
+        $kYsiDK = DB::table('organizations')->where('code', 'K_YSDK')->value('id');
+        if (!$kYsiDK) {
+            $kYsiDK = DB::table('organizations')->insertGetId([
+                'code' => 'K_YSDK', 'name' => 'Khoa Y sĩ đa khoa', 'parent_id' => 1,
+                'type' => 'khoa', 'status' => 'active', 'sort_order' => 10,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
         }
-        $this->command->info('   ✅ ' . count($positions) . ' chức vụ');
+        $kYHCT = DB::table('organizations')->where('code', 'K_YHCT')->value('id');
+        if (!$kYHCT) {
+            $kYHCT = DB::table('organizations')->insertGetId([
+                'code' => 'K_YHCT', 'name' => 'Khoa Y học cổ truyền', 'parent_id' => 1,
+                'type' => 'khoa', 'status' => 'active', 'sort_order' => 11,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+
+        // Map khoa cho 5 ngành
+        $khoaMap = [
+            'DUOC'  => 6,           // K_DUOC đã có
+            'DD'    => $kDieuDuong,  // K_DD mới
+            'CSSD'  => 8,           // K_CSSD đã có
+            'YSDK'  => $kYsiDK,     // K_YSDK mới
+            'YHCT'  => $kYHCT,      // K_YHCT mới
+        ];
+
+        $this->command->info('✅ Tạo thêm 3 khoa');
 
         // ============================================================
-        // 3. 20 NHÂN VIÊN
+        // 2. TẠO CHỨC VỤ (nếu chưa có)
+        // ============================================================
+        $posGV = DB::table('positions')->where('code', 'GV')->first();
+        if (!$posGV) {
+            $posGVId = DB::table('positions')->insertGetId([
+                'code' => 'GV', 'name' => 'Giảng viên', 'group' => 'giang_vien',
+                'status' => 'active', 'sort_order' => 1, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        } else {
+            $posGVId = $posGV->id;
+        }
+
+        $posTG = DB::table('positions')->where('code', 'TG')->first();
+        if (!$posTG) {
+            $posTGId = DB::table('positions')->insertGetId([
+                'code' => 'TG', 'name' => 'Giảng viên thỉnh giảng', 'group' => 'thinh_giang',
+                'status' => 'active', 'sort_order' => 2, 'created_at' => now(), 'updated_at' => now(),
+            ]);
+        } else {
+            $posTGId = $posTG->id;
+        }
+
+        // ============================================================
+        // 3. TẠO 30 NHÂN SỰ (10 cơ hữu + 20 thỉnh giảng)
         // ============================================================
         $staffData = [
-            ['CB001','Lê Đức Mạnh','male','1971-03-24','0901234567','manh.ld@cdyhn.edu.vn','co_huu','Tiến sĩ','Quản lý Y tế','BGH','HIEU_TRUONG'],
-            ['CB002','Lê Trung Hải','male','1957-01-16','0901234568','hai.lt@cdyhn.edu.vn','co_huu','Tiến sĩ','Y khoa','BGH','PHO_HT'],
-            ['CB003','Lê Ngọc Biên','male','1977-09-10','0903456789','bien.ln@cdyhn.edu.vn','nhan_vien','Thạc sĩ','Quản trị nhân sự','P_TCHC','TRUONG_PHONG'],
-            ['CB004','Phạm Thị Dung','female','1988-05-22','0903456790','dung.pt@cdyhn.edu.vn','nhan_vien','Đại học','Hành chính','P_TCHC','CHUYEN_VIEN'],
-            ['CB005','Hoàng Văn Em','male','1992-09-14','0903456791','em.hv@cdyhn.edu.vn','nhan_vien','Đại học','Văn thư lưu trữ','P_TCHC','VAN_THU'],
-            ['CB006','Vũ Thị Phương','female','1978-11-30','0905678901','phuong.vt@cdyhn.edu.vn','nhan_vien','Thạc sĩ','Giáo dục học','P_DT','TRUONG_PHONG'],
-            ['CB007','Đỗ Minh Giang','female','1990-04-08','0905678902','giang.dm@cdyhn.edu.vn','nhan_vien','Đại học','Quản lý GD','P_DT','CHUYEN_VIEN'],
-            ['CB008','Ngô Văn Hải','male','1985-02-17','0907890123','hai.nv@cdyhn.edu.vn','nhan_vien','Thạc sĩ','Tâm lý học','P_CTSV','TRUONG_PHONG'],
-            ['CB009','Bùi Thị Lan','female','1993-06-25','0907890124','lan.bt@cdyhn.edu.vn','nhan_vien','Đại học','Công tác XH','P_CTSV','CHUYEN_VIEN'],
-            ['CB010','Vũ Thị Minh Ngọc','female','1986-06-18','0909012345','ngoc.vtm@cdyhn.edu.vn','nhan_vien','Thạc sĩ','Tài chính','P_KHTC','TRUONG_PHONG'],
-            ['CB011','Mai Thị Linh','female','1991-12-03','0909012346','linh.mt@cdyhn.edu.vn','nhan_vien','Đại học','Kế toán','P_KHTC','KE_TOAN'],
-            ['GV001','Trần Đức Thu','male','1969-03-10','0912345678','thu.td@cdyhn.edu.vn','co_huu','Tiến sĩ','Dược lý','K_DUOC','TRUONG_KHOA'],
-            ['GV002','Nguyễn Thị Loan','female','2002-08-01','0912345679','loan.nt@cdyhn.edu.vn','co_huu','Cao đẳng','Dược','K_DUOC','GIANG_VIEN'],
-            ['GV003','Đỗ Ngọc Nam','male','2003-02-21','0912345680','nam.dn@cdyhn.edu.vn','co_huu','Đại học','Dược học','K_DUOC','GIANG_VIEN'],
-            ['GV004','Trần Thị Thảo','female','1989-07-22','0911234567','thao.tt@cdyhn.edu.vn','co_huu','Thạc sĩ','Hóa sinh','K_Y','TRUONG_KHOA'],
-            ['GV005','Phạm Xuân Sơn','male','1985-10-01','0911234568','son.px@cdyhn.edu.vn','co_huu','Thạc sĩ','Điều dưỡng','K_Y','GIANG_VIEN'],
-            ['GV006','Hoàng Thị Trang','female','2002-02-22','0911234569','trang.ht@cdyhn.edu.vn','co_huu','Đại học','Điều dưỡng','K_Y','GIANG_VIEN'],
-            ['GV007','Nguyễn Thiên Tùng','male','1993-04-22','0911234570','tung.nt@cdyhn.edu.vn','thinh_giang','Thạc sĩ','Y học cổ truyền','K_Y','GIANG_VIEN'],
-            ['GV008','Phạm Thị Thuấn','female','1980-05-10','0913456789','thuan.pt@cdyhn.edu.vn','co_huu','Thạc sĩ','Thẩm mỹ','K_CSSD','TRUONG_KHOA'],
-            ['GV009','Trịnh Thị Ngọc Oanh','female','2000-02-24','0913456790','oanh.ttn@cdyhn.edu.vn','co_huu','Đại học','Chăm sóc da','K_CSSD','GIANG_VIEN'],
+            // --- 10 Giảng viên cơ hữu ---
+            ['GV001','Nguyễn','Văn Hùng','male','co_huu','thac_si','Dược lý','DUOC'],
+            ['GV002','Trần','Thị Mai','female','co_huu','thac_si','Hóa dược','DUOC'],
+            ['GV003','Lê','Hoàng Nam','male','co_huu','tien_si','Điều dưỡng nội','DD'],
+            ['GV004','Phạm','Thị Lan','female','co_huu','thac_si','Điều dưỡng sản','DD'],
+            ['GV005','Hoàng','Minh Đức','male','co_huu','thac_si','Thẩm mỹ da','CSSD'],
+            ['GV006','Vũ','Thị Hương','female','co_huu','thac_si','Chăm sóc sắc đẹp','CSSD'],
+            ['GV007','Đỗ','Quang Trung','male','co_huu','tien_si','Nội khoa','YSDK'],
+            ['GV008','Bùi','Thị Thanh','female','co_huu','thac_si','Ngoại khoa','YSDK'],
+            ['GV009','Ngô','Xuân Bách','male','co_huu','tien_si','Châm cứu','YHCT'],
+            ['GV010','Dương','Thị Ngọc','female','co_huu','thac_si','Dược liệu YHCT','YHCT'],
+            // --- 20 Giảng viên thỉnh giảng ---
+            ['TG001','Đinh','Công Minh','male','thinh_giang','thac_si','Hóa đại cương','DUOC'],
+            ['TG002','Lý','Thị Phượng','female','thinh_giang','thac_si','Bào chế','DUOC'],
+            ['TG003','Phan','Đình Toàn','male','thinh_giang','thac_si','Giải phẫu','DD'],
+            ['TG004','Mai','Thị Hà','female','thinh_giang','dai_hoc','Vi sinh','DD'],
+            ['TG005','Tạ','Quốc Hưng','male','thinh_giang','thac_si','Massage','CSSD'],
+            ['TG006','Chu','Thị Yến','female','thinh_giang','dai_hoc','Trang điểm','CSSD'],
+            ['TG007','Lương','Đức Anh','male','thinh_giang','tien_si','Sinh lý học','YSDK'],
+            ['TG008','Hà','Thị Bích','female','thinh_giang','thac_si','Sản phụ khoa','YSDK'],
+            ['TG009','Trương','Minh Khôi','male','thinh_giang','thac_si','Phương tễ','YHCT'],
+            ['TG010','Đặng','Thị Thảo','female','thinh_giang','thac_si','Dưỡng sinh','YHCT'],
+            ['TG011','Cao','Văn Long','male','thinh_giang','thac_si','Hóa phân tích','DUOC'],
+            ['TG012','Tô','Thị Kim','female','thinh_giang','dai_hoc','Dinh dưỡng','DD'],
+            ['TG013','Lâm','Quốc Bảo','male','thinh_giang','thac_si','Tạo mẫu tóc','CSSD'],
+            ['TG014','Thái','Thị Vân','female','thinh_giang','thac_si','Cấp cứu','YSDK'],
+            ['TG015','Khổng','Minh Tuấn','male','thinh_giang','thac_si','Xoa bóp bấm huyệt','YHCT'],
+            ['TG016','Quách','Thị Dung','female','thinh_giang','dai_hoc','Dược lâm sàng','DUOC'],
+            ['TG017','Triệu','Đình Phong','male','thinh_giang','thac_si','Sức khỏe cộng đồng','DD'],
+            ['TG018','La','Thị Nhung','female','thinh_giang','dai_hoc','Marketing spa','CSSD'],
+            ['TG019','Mạc','Hồng Quân','male','thinh_giang','tien_si','Y học dự phòng','YSDK'],
+            ['TG020','Kiều','Thị Oanh','female','thinh_giang','thac_si','Nhi khoa YHCT','YHCT'],
         ];
+
         $staffIds = [];
-        foreach ($staffData as $s) {
-            $staff = Staff::firstOrCreate(['staff_code' => $s[0]], [
-                'full_name'=>$s[1], 'first_name'=>explode(' ',$s[1])[count(explode(' ',$s[1]))-1],
-                'last_name'=>implode(' ',array_slice(explode(' ',$s[1]),0,-1)),
-                'gender'=>$s[2],'birth_date'=>$s[3],'phone'=>$s[4],'email'=>$s[5],
-                'staff_type'=>$s[6],'education_level'=>$s[7],'specialization'=>$s[8],
-                'organization_id'=>$orgs[$s[9]]->id,'position_id'=>$positions[$s[10]]->id,
-                'status'=>'dang_lam','joined_date'=>'20'.rand(18,23).'-0'.rand(1,9).'-'.str_pad(rand(1,28),2,'0',STR_PAD_LEFT),
-                'created_by'=>1,
+        foreach ($staffData as $i => $s) {
+            $staffIds[$s[0]] = DB::table('staff')->insertGetId([
+                'staff_code'     => $s[0],
+                'first_name'     => $s[1],
+                'last_name'      => $s[2],
+                'full_name'      => $s[1] . ' ' . $s[2],
+                'gender'         => $s[3],
+                'birth_date'     => Carbon::create(rand(1970, 1990), rand(1,12), rand(1,28)),
+                'birth_place'    => 'Hà Nội',
+                'id_number'      => '001' . str_pad($i + 100, 9, '0', STR_PAD_LEFT),
+                'phone'          => '09' . rand(10000000, 99999999),
+                'email'          => strtolower(str_replace(' ', '', $this->removeAccents($s[1]))) . '.' . strtolower(str_replace(' ', '', $this->removeAccents($s[2]))) . '@cdyhn.edu.vn',
+                'address'        => 'Hà Nội',
+                'staff_type'     => $s[4],
+                'education_level'=> $s[5],
+                'specialization' => $s[6],
+                'organization_id'=> $khoaMap[$s[7]],
+                'position_id'    => $s[4] === 'co_huu' ? $posGVId : $posTGId,
+                'status'         => 'dang_lam',
+                'joined_date'    => $s[4] === 'co_huu' ? '2020-09-01' : '2025-09-01',
+                'created_at'     => now(),
+                'updated_at'     => now(),
             ]);
-            $staffIds[] = $staff->id;
         }
-        $this->command->info('   ✅ '.count($staffIds).' nhân viên');
+        $this->command->info('✅ Tạo 30 nhân sự (10 cơ hữu + 20 thỉnh giảng)');
 
         // ============================================================
-        // 4. HỢP ĐỒNG
+        // 4. TẠO NĂM HỌC & HỌC KỲ
         // ============================================================
-        foreach ($staffIds as $i => $sid) {
-            if (!Contract::where('staff_id', $sid)->exists()) {
-                Contract::create([
-                    'staff_id'=>$sid,'contract_type'=>$i<2?'khong_thoi_han':'co_thoi_han',
-                    'contract_number'=>'HD-'.str_pad($i+1,3,'0',STR_PAD_LEFT).'/2024',
-                    'start_date'=>'2024-01-01',
-                    'end_date'=>$i<3?now()->addDays(rand(5,25))->format('Y-m-d'):'2026-12-31',
-                    'status'=>'active','created_by'=>1,
+        $ayId = DB::table('academic_years')->insertGetId([
+            'code' => '2026-2027', 'name' => 'Năm học 2026 - 2027',
+            'start_date' => '2026-09-01', 'end_date' => '2027-06-30',
+            'is_current' => true, 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $sem1Id = DB::table('semesters')->insertGetId([
+            'academic_year_id' => $ayId, 'code' => 'HK1-2627',
+            'name' => 'Học kỳ 1 (2026-2027)',
+            'start_date' => '2026-09-01', 'end_date' => '2027-01-15',
+            'is_current' => true, 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+        $sem2Id = DB::table('semesters')->insertGetId([
+            'academic_year_id' => $ayId, 'code' => 'HK2-2627',
+            'name' => 'Học kỳ 2 (2026-2027)',
+            'start_date' => '2027-02-01', 'end_date' => '2027-06-30',
+            'is_current' => false, 'status' => 'active',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $batchId = DB::table('batches')->where('code', 'K26')->value('id');
+        if (!$batchId) {
+            $batchId = DB::table('batches')->insertGetId([
+                'code' => 'K26',
+                'name' => 'Khóa 26 (2024 - 2027)',
+                'start_year' => 2024,
+                'end_year' => 2027,
+                'duration_years' => 3,
+                'status' => 'dang_hoc',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+        $this->command->info('✅ Tạo năm học 2026-2027 + 2 học kỳ + Khóa K26');
+
+        // ============================================================
+        // 5. TẠO 5 CHƯƠNG TRÌNH ĐÀO TẠO
+        // ============================================================
+        $programs = [
+            ['CD_DUOC', 'Cao đẳng Dược',              'cao_dang', 36, 95,  'DUOC'],
+            ['CD_DD',   'Cao đẳng Điều dưỡng',         'cao_dang', 36, 100, 'DD'],
+            ['CD_CSSD', 'Cao đẳng Chăm sóc sắc đẹp',  'cao_dang', 24, 70,  'CSSD'],
+            ['CD_YSDK', 'Cao đẳng Y sĩ đa khoa',       'cao_dang', 36, 105, 'YSDK'],
+            ['CD_YHCT', 'Cao đẳng Y học cổ truyền',     'cao_dang', 36, 100, 'YHCT'],
+        ];
+
+        $programIds = [];
+        foreach ($programs as $p) {
+            $programIds[$p[5]] = DB::table('training_programs')->insertGetId([
+                'code' => $p[0], 'name' => $p[1], 'level' => $p[2],
+                'duration_months' => $p[3], 'total_credits' => $p[4],
+                'organization_id' => $khoaMap[$p[5]],
+                'status' => 'active',
+                'description' => "Chương trình đào tạo {$p[1]} tại Trường Cao đẳng Y Hà Nội",
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+        }
+        $this->command->info('✅ Tạo 5 chương trình đào tạo');
+
+        // ============================================================
+        // 6. TẠO 50 MÔN HỌC (10 môn × 5 ngành)
+        // ============================================================
+        $subjectsMap = [
+            'DUOC' => [
+                ['DUOC01','Hóa đại cương',3,30,15],
+                ['DUOC02','Hóa hữu cơ',3,30,15],
+                ['DUOC03','Dược lý học',4,45,15],
+                ['DUOC04','Bào chế học',3,15,30],
+                ['DUOC05','Hóa phân tích',3,30,15],
+                ['DUOC06','Dược liệu học',3,30,15],
+                ['DUOC07','Kiểm nghiệm thuốc',3,15,30],
+                ['DUOC08','Quản lý dược',2,30,0],
+                ['DUOC09','Thực hành bào chế',2,0,60],
+                ['DUOC10','Dược lâm sàng',3,30,15],
+            ],
+            'DD' => [
+                ['DD01','Giải phẫu sinh lý',4,45,15],
+                ['DD02','Vi sinh ký sinh trùng',2,20,10],
+                ['DD03','Điều dưỡng cơ bản',4,30,30],
+                ['DD04','Nội khoa điều dưỡng',3,30,15],
+                ['DD05','Ngoại khoa điều dưỡng',3,30,15],
+                ['DD06','Sản phụ khoa điều dưỡng',3,30,15],
+                ['DD07','Nhi khoa điều dưỡng',3,30,15],
+                ['DD08','Dinh dưỡng tiết chế',2,20,10],
+                ['DD09','Chăm sóc sức khỏe cộng đồng',2,20,10],
+                ['DD10','Thực hành lâm sàng',4,0,120],
+            ],
+            'CSSD' => [
+                ['CSSD01','Giải phẫu da',2,20,10],
+                ['CSSD02','Hóa mỹ phẩm',2,20,10],
+                ['CSSD03','Chăm sóc da mặt',3,15,30],
+                ['CSSD04','Trang điểm cơ bản',3,15,30],
+                ['CSSD05','Chăm sóc body',2,10,20],
+                ['CSSD06','Phun xăm thẩm mỹ',3,15,30],
+                ['CSSD07','Massage cơ bản',2,10,20],
+                ['CSSD08','Thẩm mỹ móng',2,10,20],
+                ['CSSD09','Tạo mẫu tóc',3,15,30],
+                ['CSSD10','Marketing spa & Quản lý',2,20,10],
+            ],
+            'YSDK' => [
+                ['YSDK01','Giải phẫu người',4,45,15],
+                ['YSDK02','Sinh lý học',3,30,15],
+                ['YSDK03','Bệnh học nội khoa',4,45,15],
+                ['YSDK04','Bệnh học ngoại khoa',3,30,15],
+                ['YSDK05','Sản phụ khoa',3,30,15],
+                ['YSDK06','Nhi khoa',3,30,15],
+                ['YSDK07','Y học dự phòng',2,20,10],
+                ['YSDK08','Dược lý lâm sàng',3,30,15],
+                ['YSDK09','Chẩn đoán hình ảnh',2,15,15],
+                ['YSDK10','Cấp cứu ban đầu',3,15,30],
+            ],
+            'YHCT' => [
+                ['YHCT01','Lý luận Y học cổ truyền',3,30,15],
+                ['YHCT02','Châm cứu học',4,30,30],
+                ['YHCT03','Dược liệu Y học cổ truyền',3,30,15],
+                ['YHCT04','Phương tễ học',3,30,15],
+                ['YHCT05','Xoa bóp bấm huyệt',3,15,30],
+                ['YHCT06','Nội khoa Y học cổ truyền',3,30,15],
+                ['YHCT07','Ngoại khoa Y học cổ truyền',2,15,15],
+                ['YHCT08','Nhi khoa Y học cổ truyền',2,15,15],
+                ['YHCT09','Dưỡng sinh',2,15,15],
+                ['YHCT10','Thực hành lâm sàng YHCT',3,0,90],
+            ],
+        ];
+
+        $subjectIds = [];
+        foreach ($subjectsMap as $major => $subjects) {
+            foreach ($subjects as $order => $sub) {
+                $subjectIds[$sub[0]] = DB::table('subjects')->insertGetId([
+                    'code' => $sub[0], 'name' => $sub[1], 'credits' => $sub[2],
+                    'theory_hours' => $sub[3], 'practice_hours' => $sub[4],
+                    'subject_type' => $sub[4] > $sub[3] ? 'thuc_tap' : 'bat_buoc',
+                    'training_program_id' => $programIds[$major],
+                    'semester_order' => $order < 5 ? 1 : 2,
+                    'sort_order' => $order + 1,
+                    'status' => 'active',
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
+
+                // Pivot table
+                DB::table('subject_training_program')->insert([
+                    'subject_id' => $subjectIds[$sub[0]],
+                    'training_program_id' => $programIds[$major],
+                    'subject_code_in_program' => $sub[0],
+                    'semester_order' => $order < 5 ? 1 : 2,
+                    'sort_order' => $order + 1,
+                    'created_at' => now(), 'updated_at' => now(),
                 ]);
             }
         }
-        $this->command->info('   ✅ Hợp đồng');
+        $this->command->info('✅ Tạo 50 môn học (10 môn × 5 ngành)');
 
         // ============================================================
-        // 5. KHÓA HỌC
+        // 7. TẠO 10 LỚP HỌC (2 lớp × 5 ngành)
         // ============================================================
-        $k24 = Batch::firstOrCreate(['code'=>'K24'],['name'=>'Khóa 24 (2024-2027)','start_year'=>2024,'end_year'=>2027,'duration_years'=>3,'status'=>'dang_hoc','created_by'=>1]);
-        $k25 = Batch::firstOrCreate(['code'=>'K25'],['name'=>'Khóa 25 (2025-2028)','start_year'=>2025,'end_year'=>2028,'duration_years'=>3,'status'=>'dang_tuyen','created_by'=>1]);
-        $this->command->info('   ✅ 2 khóa');
-
-        // ============================================================
-        // 6. LỚP HỌC
-        // ============================================================
-        $classData = [
-            ['K24Y1','CĐ Điều dưỡng 1 - K24',$k24->id,'K_Y',45],['K24Y2','CĐ Điều dưỡng 2 - K24',$k24->id,'K_Y',45],
-            ['K24D1','CĐ Dược 1 - K24',$k24->id,'K_DUOC',40],['K24CS1','CĐ CSSD 1 - K24',$k24->id,'K_CSSD',35],
-            ['K25Y1','CĐ Điều dưỡng 1 - K25',$k25->id,'K_Y',50],['K25Y2','CĐ Điều dưỡng 2 - K25',$k25->id,'K_Y',50],
-            ['K25D1','CĐ Dược 1 - K25',$k25->id,'K_DUOC',45],['K25CS1','CĐ CSSD 1 - K25',$k25->id,'K_CSSD',40],
+        $classNames = [
+            'DUOC' => [['K26-D1', 'Cao đẳng Dược 1 - K26'], ['K26-D2', 'Cao đẳng Dược 2 - K26']],
+            'DD'   => [['K26-DD1', 'Cao đẳng Điều dưỡng 1 - K26'], ['K26-DD2', 'Cao đẳng Điều dưỡng 2 - K26']],
+            'CSSD' => [['K26-CS1', 'Cao đẳng CSSD 1 - K26'], ['K26-CS2', 'Cao đẳng CSSD 2 - K26']],
+            'YSDK' => [['K26-YS1', 'Cao đẳng Y sĩ ĐK 1 - K26'], ['K26-YS2', 'Cao đẳng Y sĩ ĐK 2 - K26']],
+            'YHCT' => [['K26-YC1', 'Cao đẳng YHCT 1 - K26'], ['K26-YC2', 'Cao đẳng YHCT 2 - K26']],
         ];
-        $classes = [];
-        foreach ($classData as $c) {
-            $classes[$c[0]] = StudentClass::firstOrCreate(['code'=>$c[0]],['name'=>$c[1],'batch_id'=>$c[2],'organization_id'=>$orgs[$c[3]]->id,'capacity'=>$c[4],'status'=>'active','created_by'=>1]);
-        }
-        $this->command->info('   ✅ '.count($classes).' lớp');
 
-        // ============================================================
-        // 7. SINH VIÊN (10/lớp)
-        // ============================================================
-        $ho=['Nguyễn','Trần','Lê','Phạm','Hoàng','Vũ','Đỗ','Bùi','Phan','Đặng'];
-        $tN=['Hùng','Tuấn','Dũng','Hải','Long','Minh','Đức','Thành','Quang','Tùng'];
-        $tF=['Hà','Mai','Hương','Linh','Thảo','Ngọc','Trang','Hạnh','Yến','Lan'];
-        $dN=['Văn','Minh','Đức','Quốc']; $dF=['Thị','Ngọc','Thanh','Kim'];
-        $svCount=0;
-        foreach ($classes as $code=>$cls) {
-            $yr=str_starts_with($code,'K24')?'24':'25'; $bId=str_starts_with($code,'K24')?$k24->id:$k25->id;
-            $enr=str_starts_with($code,'K24')?'2024-09-01':'2025-09-01';
-            for ($i=1;$i<=10;$i++) {
-                $g=$i<=4?'male':'female';
-                $fn=$ho[array_rand($ho)].' '.($g==='male'?$dN[array_rand($dN)]:$dF[array_rand($dF)]).' '.($g==='male'?$tN[array_rand($tN)]:$tF[array_rand($tF)]);
-                $sc="SV{$yr}".strtoupper(substr($code,3)).str_pad($i,2,'0',STR_PAD_LEFT);
-                Student::firstOrCreate(['student_code'=>$sc],['full_name'=>$fn,'first_name'=>explode(' ',$fn)[count(explode(' ',$fn))-1],'last_name'=>implode(' ',array_slice(explode(' ',$fn),0,-1)),'gender'=>$g,'birth_date'=>'200'.rand(3,6).'-'.str_pad(rand(1,12),2,'0',STR_PAD_LEFT).'-'.str_pad(rand(1,28),2,'0',STR_PAD_LEFT),'phone'=>'09'.rand(10000000,99999999),'class_id'=>$cls->id,'batch_id'=>$bId,'enrollment_date'=>$enr,'status'=>'dang_hoc','created_by'=>1]);
-                $svCount++;
+        // Chọn GV chủ nhiệm cho mỗi lớp (lấy GV cơ hữu của khoa)
+        $coHuuByMajor = [
+            'DUOC' => ['GV001','GV002'], 'DD' => ['GV003','GV004'],
+            'CSSD' => ['GV005','GV006'], 'YSDK' => ['GV007','GV008'],
+            'YHCT' => ['GV009','GV010'],
+        ];
+
+        $classIds = [];
+        foreach ($classNames as $major => $classes) {
+            foreach ($classes as $ci => $cls) {
+                $classIds[$cls[0]] = DB::table('student_classes')->insertGetId([
+                    'code' => $cls[0], 'name' => $cls[1],
+                    'batch_id' => $batchId, // K26
+                    'organization_id' => $khoaMap[$major],
+                    'training_program_id' => $programIds[$major],
+                    'homeroom_teacher_id' => $staffIds[$coHuuByMajor[$major][$ci]],
+                    'capacity' => 30,
+                    'status' => 'active',
+                    'created_at' => now(), 'updated_at' => now(),
+                ]);
             }
         }
-        $this->command->info("   ✅ {$svCount} sinh viên");
+        $this->command->info('✅ Tạo 10 lớp học (2 lớp × 5 ngành)');
 
         // ============================================================
-        // 8. CTĐT + MÔN HỌC (nhiều-nhiều)
+        // 8. TẠO 150 SINH VIÊN (15 SV × 10 lớp)
         // ============================================================
-        $ctdtDD = TrainingProgram::firstOrCreate(['code'=>'CTDT_DD'],['name'=>'Cao đẳng Điều dưỡng','level'=>'cao_dang','duration_months'=>36,'total_credits'=>95,'organization_id'=>$orgs['K_Y']->id,'status'=>'active','description'=>'CTĐT CĐ Điều dưỡng 3 năm','created_by'=>1]);
-        $ctdtDuoc = TrainingProgram::firstOrCreate(['code'=>'CTDT_DUOC'],['name'=>'Cao đẳng Dược','level'=>'cao_dang','duration_months'=>36,'total_credits'=>92,'organization_id'=>$orgs['K_DUOC']->id,'status'=>'active','description'=>'CTĐT CĐ Dược 3 năm','created_by'=>1]);
-        $this->command->info('   ✅ 2 CTĐT');
+        $hoList = ['Nguyễn','Trần','Lê','Phạm','Hoàng','Vũ','Đỗ','Bùi','Ngô','Dương','Đinh','Phan','Mai','Tạ','Lý'];
+        $tenNamList = ['An','Bình','Cường','Dũng','Đức','Hải','Hoàng','Hùng','Khánh','Lâm','Long','Minh','Nam','Phong','Quân','Sơn','Thắng','Toàn','Trung','Tuấn','Việt'];
+        $tenNuList = ['Anh','Chi','Diệu','Hà','Hằng','Hương','Lan','Linh','Mai','Ngọc','Nhung','Oanh','Phương','Thảo','Thu','Trang','Trinh','Vân','Yến','Hạnh','Huyền'];
+        $demList = ['Văn','Thị','Đức','Thị','Minh','Thị','Quang','Thị','Xuân','Thị'];
 
-        // Môn chung (cả 2 ngành)
-        $gpslSubject = Subject::firstOrCreate(['code'=>'CB01'],['name'=>'Giải phẫu sinh lý','credits'=>3,'theory_hours'=>30,'practice_hours'=>15,'subject_type'=>'bat_buoc','semester_order'=>1,'sort_order'=>1,'status'=>'active','created_by'=>1]);
-        $shSubject = Subject::firstOrCreate(['code'=>'CB02'],['name'=>'Sinh hóa','credits'=>2,'theory_hours'=>20,'practice_hours'=>10,'subject_type'=>'bat_buoc','semester_order'=>1,'sort_order'=>2,'status'=>'active','created_by'=>1]);
-        $dlSubject = Subject::firstOrCreate(['code'=>'CB03'],['name'=>'Dược lý','credits'=>3,'theory_hours'=>30,'practice_hours'=>15,'subject_type'=>'bat_buoc','semester_order'=>2,'sort_order'=>3,'status'=>'active','created_by'=>1]);
+        $svIndex = 0;
+        $allClassCodes = [];
+        foreach ($classNames as $major => $classes) {
+            foreach ($classes as $cls) {
+                $allClassCodes[] = $cls[0];
+            }
+        }
 
-        // Môn riêng Điều dưỡng
-        $ddcb = Subject::firstOrCreate(['code'=>'DD01'],['name'=>'Điều dưỡng cơ bản','credits'=>4,'theory_hours'=>30,'practice_hours'=>30,'subject_type'=>'bat_buoc','semester_order'=>1,'sort_order'=>1,'status'=>'active','created_by'=>1]);
-        $ddnoi = Subject::firstOrCreate(['code'=>'DD02'],['name'=>'Điều dưỡng Nội','credits'=>4,'theory_hours'=>30,'practice_hours'=>30,'subject_type'=>'bat_buoc','semester_order'=>2,'sort_order'=>2,'status'=>'active','created_by'=>1]);
-        $ddngs = Subject::firstOrCreate(['code'=>'DD03'],['name'=>'Điều dưỡng Ngoại - Sản','credits'=>4,'theory_hours'=>30,'practice_hours'=>30,'subject_type'=>'bat_buoc','semester_order'=>2,'sort_order'=>3,'status'=>'active','created_by'=>1]);
+        foreach ($classIds as $classCode => $classId) {
+            // Tìm major dựa trên class code
+            $major = '';
+            foreach ($classNames as $m => $classes) {
+                foreach ($classes as $cls) {
+                    if ($cls[0] === $classCode) { $major = $m; break 2; }
+                }
+            }
 
-        // Môn riêng Dược
-        $hdc = Subject::firstOrCreate(['code'=>'DC01'],['name'=>'Hóa đại cương','credits'=>3,'theory_hours'=>30,'practice_hours'=>15,'subject_type'=>'bat_buoc','semester_order'=>1,'sort_order'=>1,'status'=>'active','created_by'=>1]);
-        $tvd = Subject::firstOrCreate(['code'=>'DC02'],['name'=>'Thực vật dược','credits'=>2,'theory_hours'=>20,'practice_hours'=>10,'subject_type'=>'bat_buoc','semester_order'=>1,'sort_order'=>2,'status'=>'active','created_by'=>1]);
-        $bc = Subject::firstOrCreate(['code'=>'DC03'],['name'=>'Bào chế học','credits'=>4,'theory_hours'=>30,'practice_hours'=>30,'subject_type'=>'bat_buoc','semester_order'=>2,'sort_order'=>3,'status'=>'active','created_by'=>1]);
+            for ($j = 1; $j <= 15; $j++) {
+                $svIndex++;
+                $gender = $j % 3 === 0 ? 'female' : 'male';
+                $ho = $hoList[array_rand($hoList)];
+                $dem = $gender === 'male' ? $demList[array_rand([0,2,4,6,8])] : $demList[array_rand([1,3,5,7,9])];
+                $ten = $gender === 'male' ? $tenNamList[array_rand($tenNamList)] : $tenNuList[array_rand($tenNuList)];
+                $fullName = "$ho $dem $ten";
+                $studentCode = 'SV26' . str_pad($svIndex, 4, '0', STR_PAD_LEFT);
 
-        // Gắn nhiều-nhiều (pivot)
-        $ddPrograms = [
-            $gpslSubject->id => ['semester_order' => 1],
-            $shSubject->id => ['semester_order' => 1],
-            $dlSubject->id => ['semester_order' => 2],
-            $ddcb->id => ['semester_order' => 1],
-            $ddnoi->id => ['semester_order' => 2],
-            $ddngs->id => ['semester_order' => 2],
+                DB::table('students')->insert([
+                    'student_code' => $studentCode,
+                    'first_name'   => $ho,
+                    'last_name'    => "$dem $ten",
+                    'full_name'    => $fullName,
+                    'gender'       => $gender,
+                    'birth_date'   => Carbon::create(rand(2004, 2008), rand(1,12), rand(1,28)),
+                    'birth_place'  => collect(['Hà Nội','Hải Phòng','Hải Dương','Bắc Ninh','Hưng Yên','Nam Định','Thái Bình','Ninh Bình','Vĩnh Phúc','Phú Thọ'])->random(),
+                    'phone'        => '03' . rand(10000000, 99999999),
+                    'email'        => strtolower($studentCode) . '@sv.cdyhn.edu.vn',
+                    'address'      => 'Hà Nội',
+                    'class_id'     => $classId,
+                    'batch_id'     => 1, // K26
+                    'enrollment_date' => '2026-09-01',
+                    'status'       => 'dang_hoc',
+                    'created_at'   => now(),
+                    'updated_at'   => now(),
+                ]);
+            }
+        }
+        $this->command->info('✅ Tạo 150 sinh viên (15 SV × 10 lớp)');
+
+        // ============================================================
+        // 9. PHÂN CÔNG MÔN HỌC CHO CÁC LỚP (HK1)
+        // ============================================================
+        // Gán GV cho các môn — mỗi ngành gán GV cơ hữu + thỉnh giảng
+        $teacherAssign = [
+            'DUOC' => ['GV001','GV002','TG001','TG002','TG011','TG016'],
+            'DD'   => ['GV003','GV004','TG003','TG004','TG012','TG017'],
+            'CSSD' => ['GV005','GV006','TG005','TG006','TG013','TG018'],
+            'YSDK' => ['GV007','GV008','TG007','TG008','TG014','TG019'],
+            'YHCT' => ['GV009','GV010','TG009','TG010','TG015','TG020'],
         ];
-        $ctdtDD->subjects()->syncWithoutDetaching($ddPrograms);
 
-        $duocPrograms = [
-            $gpslSubject->id => ['semester_order' => 1],
-            $shSubject->id => ['semester_order' => 1],
-            $dlSubject->id => ['semester_order' => 2],
-            $hdc->id => ['semester_order' => 1],
-            $tvd->id => ['semester_order' => 1],
-            $bc->id => ['semester_order' => 2],
-        ];
-        $ctdtDuoc->subjects()->syncWithoutDetaching($duocPrograms);
+        $rooms = ['A101','A102','A103','A201','A202','A203','B101','B102','B201','B202'];
 
-        $this->command->info('   ✅ 9 môn học (3 chung + 3 ĐD + 3 Dược)');
-        $this->command->info('>> HOÀN THÀNH!');
+        foreach ($classNames as $major => $classes) {
+            $majorSubjects = $subjectsMap[$major];
+            $majorTeachers = $teacherAssign[$major];
+
+            // Chỉ lấy 5 môn HK1 (semester_order = 1)
+            $hk1Subjects = array_slice($majorSubjects, 0, 5);
+
+            foreach ($classes as $cls) {
+                $classId = $classIds[$cls[0]];
+                foreach ($hk1Subjects as $si => $sub) {
+                    $teacherCode = $majorTeachers[$si % count($majorTeachers)];
+                    DB::table('class_subjects')->insert([
+                        'student_class_id' => $classId,
+                        'subject_id' => $subjectIds[$sub[0]],
+                        'semester_id' => $sem1Id,
+                        'teacher_id' => $staffIds[$teacherCode],
+                        'room' => $rooms[array_rand($rooms)],
+                        'status' => 'active',
+                        'created_at' => now(), 'updated_at' => now(),
+                    ]);
+                }
+            }
+        }
+        $this->command->info('✅ Phân công 50 lượt môn học cho 10 lớp (HK1)');
+
+        $this->command->info('');
+        $this->command->info('🎉 HOÀN TẤT TẠO DỮ LIỆU TEST!');
+        $this->command->info('   📌 30 Nhân sự (10 cơ hữu + 20 thỉnh giảng)');
+        $this->command->info('   📌 5 Chương trình đào tạo');
+        $this->command->info('   📌 50 Môn học (10 × 5 ngành)');
+        $this->command->info('   📌 10 Lớp học (2 × 5 ngành)');
+        $this->command->info('   📌 150 Sinh viên (15 × 10 lớp)');
+        $this->command->info('   📌 1 Năm học + 2 Học kỳ');
+        $this->command->info('   📌 50 Phân công giảng dạy HK1');
+    }
+
+    /**
+     * Loại bỏ dấu tiếng Việt
+     */
+    private function removeAccents(string $str): string
+    {
+        $str = preg_replace("/(à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ)/", 'a', $str);
+        $str = preg_replace("/(è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ)/", 'e', $str);
+        $str = preg_replace("/(ì|í|ị|ỉ|ĩ)/", 'i', $str);
+        $str = preg_replace("/(ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ)/", 'o', $str);
+        $str = preg_replace("/(ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ)/", 'u', $str);
+        $str = preg_replace("/(ỳ|ý|ỵ|ỷ|ỹ)/", 'y', $str);
+        $str = preg_replace("/(đ)/", 'd', $str);
+        $str = preg_replace("/(À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ)/", 'A', $str);
+        $str = preg_replace("/(È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ)/", 'E', $str);
+        $str = preg_replace("/(Ì|Í|Ị|Ỉ|Ĩ)/", 'I', $str);
+        $str = preg_replace("/(Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ)/", 'O', $str);
+        $str = preg_replace("/(Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ)/", 'U', $str);
+        $str = preg_replace("/(Ỳ|Ý|Ỵ|Ỷ|Ỹ)/", 'Y', $str);
+        $str = preg_replace("/(Đ)/", 'D', $str);
+        return $str;
     }
 }

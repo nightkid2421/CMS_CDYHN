@@ -43,6 +43,11 @@ class Catalog extends Model
         return $query->where('is_active', true);
     }
 
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('name');
+    }
+
     public function scopeRoots($query)
     {
         return $query->whereNull('parent_id');

@@ -23,7 +23,7 @@ class AttachmentController extends Controller
     public function upload(Request $request)
     {
         $request->validate([
-            'file'            => 'required|file|max:10240', // 10MB
+            'file'            => 'required|file|max:20480', // 20MB max
             'directory'       => 'nullable|string|max:100',
             'category'        => 'nullable|string|max:50',
             'description'     => 'nullable|string|max:500',
@@ -86,8 +86,46 @@ class AttachmentController extends Controller
             'entity_id'   => $attachment->id,
         ]);
 
+        if ($attachment->isGoogleDrive()) {
+            if ($attachment->drive_download_url) {
+                return redirect()->away($attachment->drive_download_url);
+            }
+            if ($attachment->drive_view_url) {
+                return redirect()->away($attachment->drive_view_url);
+            }
+        }
+
         $filePath = $this->uploadService->getFilePath($attachment);
         return response()->download($filePath, $attachment->original_name);
+    }
+
+    /**
+     * Mở hoặc tạo thư mục Google Drive của Cán bộ / Sinh viên
+     */
+    public function openDriveFolder(string $type, int $id, \App\Services\GoogleDriveService $driveService)
+    {
+        $modelClass = match (strtolower($type)) {
+            'staff', 'can-bo', 'giang-vien' => \App\Models\Staff::class,
+            'student', 'sinh-vien'          => \App\Models\Student::class,
+            default                         => null,
+        };
+
+        if (!$modelClass) {
+            abort(404, 'Loại đối tượng không hợp lệ.');
+        }
+
+        $person = $modelClass::findOrFail($id);
+
+        if (!$driveService->isConfigured()) {
+            return back()->with('error', 'Hệ thống chưa kích hoạt hoặc cấu hình kết nối Google Drive trong file .env');
+        }
+
+        try {
+            $folderInfo = $driveService->ensurePersonFolder($person);
+            return redirect()->away($folderInfo['folder_url']);
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Lỗi kết nối Google Drive: ' . $e->getMessage());
+        }
     }
 
     /**

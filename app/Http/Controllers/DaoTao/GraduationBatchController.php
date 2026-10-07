@@ -413,4 +413,13 @@ class GraduationBatchController extends Controller
         return redirect()->route('dao-tao.tn.batches.show', $graduationBatch)
             ->with('success', 'Đã cập nhật.');
     }
+
+    public function destroy(GraduationBatch $graduationBatch)
+    {
+        $name = $graduationBatch->name;
+        $graduationBatch->results()->delete();
+        $graduationBatch->delete();
+        return redirect()->route('dao-tao.tn.batches.index')
+            ->with('success', "Đã xóa đợt xét tốt nghiệp \"{$name}\".");
+    }
 }

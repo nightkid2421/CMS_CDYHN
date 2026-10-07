@@ -17,6 +17,9 @@
         <p class="page-subtitle">{{ $staff->staff_code }} · {{ $staff->staff_type_label }} · {{ $staff->organization?->name ?? '—' }}</p>
     </div>
     <div class="d-flex gap-2">
+        <a href="{{ $staff->google_drive_folder_url ?: route('attachments.drive-folder', ['type' => 'staff', 'id' => $staff->id]) }}" target="_blank" class="btn btn-outline-success" title="Mở thư mục lưu trữ mềm trên Google Drive">
+            <i class="fa-brands fa-google-drive"></i> Thư mục Drive
+        </a>
         <a href="{{ route('tchc-hssv.tchc.staff.edit', $staff) }}" class="btn btn-primary">
             <i class="fa-solid fa-pen"></i> Sửa hồ sơ
         </a>
@@ -206,18 +209,26 @@
                 ({{ $staff->attachments->count() }} file)
             </span>
         </h3>
-        <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('uploadModal').style.display='flex'">
-            <i class="fa-solid fa-cloud-upload"></i> Upload file
-        </button>
+        <div class="d-flex gap-2">
+            <a href="{{ $staff->google_drive_folder_url ?: route('attachments.drive-folder', ['type' => 'staff', 'id' => $staff->id]) }}" target="_blank" class="btn btn-outline-success btn-sm" title="Mở thư mục cá nhân trên Google Drive">
+                <i class="fa-brands fa-google-drive"></i> Mở Drive cá nhân
+            </a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('uploadModal').style.display='flex'">
+                <i class="fa-solid fa-cloud-upload"></i> Upload file
+            </button>
+        </div>
     </div>
 
     {{-- Upload Modal --}}
     <div id="uploadModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:9999;align-items:center;justify-content:center;">
         <div class="card" style="padding:24px;max-width:500px;width:90%;position:relative;">
             <button type="button" onclick="document.getElementById('uploadModal').style.display='none'" style="position:absolute;top:12px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-muted);">✕</button>
-            <h3 style="font-size:15px;font-weight:600;margin-bottom:16px;">
-                <i class="fa-solid fa-upload" style="color:var(--primary);margin-right:8px;"></i> Upload hồ sơ
+            <h3 style="font-size:15px;font-weight:600;margin-bottom:12px;">
+                <i class="fa-solid fa-upload" style="color:var(--primary);margin-right:8px;"></i> Upload hồ sơ cán bộ
             </h3>
+            <div style="font-size:12px;color:#059669;background:#ecfdf5;border:1px solid #a7f3d0;padding:8px 12px;border-radius:6px;margin-bottom:14px;">
+                <i class="fa-brands fa-google-drive me-1"></i> File sẽ được lưu trữ tự động vào thư mục Google Drive của cán bộ.
+            </div>
             <form method="POST" action="{{ route('attachments.upload') }}" enctype="multipart/form-data" id="uploadForm">
                 @csrf
                 <input type="hidden" name="attachable_type" value="App\Models\Staff">
@@ -310,6 +321,11 @@
                     <div style="flex:1;min-width:0;">
                         <div style="font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="{{ $file->original_name }}">
                             {{ $file->original_name }}
+                            @if($file->isGoogleDrive())
+                                <span style="font-size:10px;font-weight:600;color:#059669;background:#ecfdf5;padding:1px 6px;border-radius:4px;margin-left:4px;" title="Lưu trên Google Drive">
+                                    <i class="fa-brands fa-google-drive"></i> Drive
+                                </span>
+                            @endif
                         </div>
                         <div style="font-size:11px;color:var(--text-muted);">
                             {{ $file->human_size }} · {{ $file->created_at->format('d/m/Y') }}
@@ -317,12 +333,16 @@
                         </div>
                     </div>
                     <div class="d-flex gap-1">
-                        @if($file->isPdf())
+                        @if($file->drive_view_url)
+                        <a href="{{ $file->drive_view_url }}" target="_blank" class="btn btn-sm btn-info" title="Xem trực tuyến trên Google Drive" style="padding:4px 8px;font-size:11px;">
+                            <i class="fa-solid fa-eye"></i>
+                        </a>
+                        @elseif($file->isPdf())
                         <a href="{{ route('attachments.download', $file) }}" target="_blank" class="btn btn-sm btn-info" title="Xem PDF" style="padding:4px 8px;font-size:11px;">
                             <i class="fa-solid fa-eye"></i>
                         </a>
                         @endif
-                        <a href="{{ route('attachments.download', $file) }}" class="btn btn-sm btn-secondary" title="Tải" style="padding:4px 8px;font-size:11px;">
+                        <a href="{{ route('attachments.download', $file) }}" class="btn btn-sm btn-secondary" title="Tải về" style="padding:4px 8px;font-size:11px;">
                             <i class="fa-solid fa-download"></i>
                         </a>
                         <form method="POST" action="{{ route('attachments.destroy', $file) }}" onsubmit="return confirm('Xóa file {{ $file->original_name }}?')" style="display:inline;">

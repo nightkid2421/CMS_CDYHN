@@ -263,4 +263,9 @@ class ClassSubjectController extends Controller
             $studentClass->training_program_id = $program->id;
         }
     }
+
+    public function show(\App\Models\ClassSubject $classSubject)
+    {
+        return redirect()->route('dao-tao.dt.class-subjects.edit', $classSubject);
+    }
 }
