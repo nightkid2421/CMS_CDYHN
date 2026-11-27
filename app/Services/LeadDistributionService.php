@@ -13,14 +13,14 @@ class LeadDistributionService
     public function getActiveConsultants()
     {
         return User::where('status', 'active')
+            ->where('username', '!=', 'tuyensinh.tp')
+            ->whereDoesntHave('roles', fn($q) => $q->where('name', 'super_admin'))
             ->where(function ($q) {
-                $q->whereHas('roles', function ($r) {
-                    $r->whereIn('name', ['tuyen_sinh', 'admin_tuyen_sinh']);
-                })
-                ->orWhere('role', 'tuyen_sinh')
-                ->orWhere('role', 'admin_tuyen_sinh');
+                $q->where('username', 'LIKE', 'tv%')
+                  ->orWhereHas('modules', fn($m) => $m->where('code', 'TUYEN_SINH'))
+                  ->orWhereHas('roles', fn($r) => $r->whereIn('name', ['tuyen_sinh', 'admin_tuyen_sinh']));
             })
-            ->orderBy('name')
+            ->orderBy('full_name')
             ->get();
     }
 

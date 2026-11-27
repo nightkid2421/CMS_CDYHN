@@ -40,9 +40,21 @@
                 <tr><td style="padding:6px 0;color:var(--text-muted);width:140px;">Mã HS / MSSV</td><td style="font-weight:700;font-family:var(--font-mono);color:var(--primary);">{{ $student->student_code }}</td></tr>
                 <tr><td style="padding:6px 0;color:var(--text-muted);">Họ và tên</td><td style="font-weight:700;">{{ $student->full_name }}</td></tr>
                 <tr><td style="padding:6px 0;color:var(--text-muted);">Giới tính</td><td>{{ $student->gender_label }}</td></tr>
-                <tr><td style="padding:6px 0;color:var(--text-muted);">Ngày sinh</td><td><strong>{{ $student->birth_date?->format('d/m/Y') ?? '—' }}</strong></td></tr>
-                <tr><td style="padding:6px 0;color:var(--text-muted);">Số CCCD</td><td>{{ $student->id_number ?? '—' }}</td></tr>
-                <tr><td style="padding:6px 0;color:var(--text-muted);">Dân tộc</td><td>{{ $student->ethnicity ?: 'Kinh' }}</td></tr>
+                <tr>
+                    <td style="padding:6px 0;color:var(--text-muted);">Số CCCD</td>
+                    <td>
+                        @if($student->id_number)
+                            <strong style="font-family:var(--font-mono);color:var(--primary);font-size:15px;"><i class="fa-solid fa-id-card me-1"></i>{{ $student->id_number }}</strong>
+                        @else
+                            <span class="text-muted" style="font-style:italic;">Chưa có số định danh 12 số</span>
+                        @endif
+                        @if($student->doc_id_card == '1')
+                            <span class="badge" style="background:#E8F5E9;color:#2E7D32;font-size:11px;margin-left:8px;vertical-align:middle;">
+                                <i class="fa-solid fa-check me-1"></i>Đã thu bản sao CCCD
+                            </span>
+                        @endif
+                    </td>
+                </tr>
                 <tr><td style="padding:6px 0;color:var(--text-muted);">Số điện thoại</td><td>
                     @if($student->phone)
                         <a href="tel:{{ $student->phone }}" style="text-decoration:none;font-weight:600;color:var(--primary);"><i class="fa-solid fa-phone me-1"></i>{{ $student->phone }}</a>

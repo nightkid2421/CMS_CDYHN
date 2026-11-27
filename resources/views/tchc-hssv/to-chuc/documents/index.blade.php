@@ -16,11 +16,11 @@
             @forelse($staffDocs as $doc)
             <tr>
                 <td style="font-weight:600;">{{ $doc->staff?->full_name }}</td>
-                <td>{{ $doc->document_type_name }}</td>
+                <td>{{ $doc->type_label }}</td>
                 <td>{{ $doc->name }}</td>
-                <td style="font-family:var(--font-mono);font-size:13px;">{{ $doc->number ?? '—' }}</td>
-                <td style="font-size:13px;">{{ $doc->issued_date?->format('d/m/Y') ?? '—' }}</td>
-                <td style="font-size:13px;">{{ $doc->issued_by ?? '—' }}</td>
+                <td style="font-family:var(--font-mono);font-size:13px;">{{ $doc->document_number ?? '—' }}</td>
+                <td style="font-size:13px;">{{ $doc->issue_date?->format('d/m/Y') ?? '—' }}</td>
+                <td style="font-size:13px;">{{ $doc->issuer ?? '—' }}</td>
                 <td style="text-align:right;">
                     <a href="{{ route('tchc-hssv.tchc.documents.edit', $doc) }}" class="btn btn-sm btn-primary"><i class="fa-solid fa-pen"></i></a>
                 </td>

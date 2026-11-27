@@ -18,7 +18,7 @@ use App\Http\Controllers\KeToan\AccountingPeriodController;
 use App\Http\Controllers\KeToan\FinancialReportController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('ke-toan')->name('ke-toan.')->group(function () {
+Route::prefix('ke-toan')->name('ke-toan.')->middleware('module:KT_TC')->group(function () {
 
     Route::get('/', function () {
         return redirect()->route('ke-toan.semester-fees.index');

@@ -95,7 +95,7 @@ class FinancialReportController extends Controller
             ->where(function ($q) use ($start, $end) {
                 $q->whereBetween('payment_date', [$start, $end])
                   ->orWhereBetween('tuition_paid_at', [$start, $end])
-                  ->orWhereBetween('other_fees_paid_at', [$start, $end]);
+                  ->orWhereBetween('other_fee_paid_at', [$start, $end]);
             })
             ->get();
 
@@ -114,7 +114,7 @@ class FinancialReportController extends Controller
                     'major_name' => $cand ? $cand->major_name : 'Y Dược',
                     'batch_name' => 'Khóa K26 (2026 - 2029)',
                     'batch_id' => 1,
-                    'amount' => (float)$af->tuition_amount,
+                    'amount' => (float)($af->tuition_fee ?: $af->total_paid),
                     'payment_method' => $af->tuition_payment_method ?: 'chuyen_khoan',
                     'payment_date' => Carbon::parse($af->tuition_paid_at),
                     'collector_name' => 'Kế toán',
@@ -123,7 +123,15 @@ class FinancialReportController extends Controller
             }
 
             // Nếu có thu 8 khoản lệ phí
-            if ($af->other_fees_paid_at && Carbon::parse($af->other_fees_paid_at)->between($start, $end)) {
+            if ($af->other_fee_paid_at && Carbon::parse($af->other_fee_paid_at)->between($start, $end)) {
+                $otherAmount = (float)($af->material_fee + $af->admission_fee + $af->student_card_fee + $af->health_check_fee + $af->practice_uniform_fee + $af->uniform_fee + $af->insurance_fee);
+                if ($otherAmount <= 0) {
+                    $otherAmount = (float)($af->total_paid - ($af->tuition_paid ? $af->tuition_fee : 0));
+                }
+                if ($otherAmount <= 0) {
+                    $otherAmount = 2850000;
+                }
+
                 $transactions->push((object)[
                     'id' => 'ADM_LP_' . $af->id,
                     'receipt_number' => 'PT-LP' . ($cand ? $cand->candidate_code : $af->id),
@@ -135,9 +143,9 @@ class FinancialReportController extends Controller
                     'major_name' => $cand ? $cand->major_name : 'Y Dược',
                     'batch_name' => 'Khóa K26 (2026 - 2029)',
                     'batch_id' => 1,
-                    'amount' => (float)$af->other_fees_amount,
-                    'payment_method' => $af->other_fees_payment_method ?: 'tien_mat',
-                    'payment_date' => Carbon::parse($af->other_fees_paid_at),
+                    'amount' => $otherAmount,
+                    'payment_method' => $af->other_fee_payment_method ?: 'tien_mat',
+                    'payment_date' => Carbon::parse($af->other_fee_paid_at),
                     'collector_name' => 'Kế toán',
                     'note' => '8 khoản lệ phí nhập học ban đầu',
                 ]);

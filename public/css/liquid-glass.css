@@ -132,13 +132,22 @@
     color: #10b981 !important;
 }
 
-html { font-size: 14px; scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+    font-size: 14px;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+}
 
 body {
+    margin: 0;
     font-family: var(--font-main);
     background-color: var(--bg-body);
     color: var(--text-primary);
     line-height: 1.6;
+    overflow-x: clip;
 }
 
 a { color: var(--primary); text-decoration: none; }
@@ -685,71 +694,194 @@ a:hover { color: var(--primary-hover); }
    ============================================================ */
 .login-page {
     min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #f0f2f5;
-    padding: 20px;
+    background: linear-gradient(160deg, #eef4fb 0%, #f4f6f9 55%, #e8f1f8 100%);
+    padding: 24px 16px;
 }
 .login-card {
     width: 100%;
-    max-width: 450px;
-    background: white;
-    padding: 40px 30px;
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
+    max-width: 440px;
+    background: var(--bg-white);
+    padding: 40px 36px 32px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(44, 62, 80, 0.08);
+    box-shadow: 0 20px 50px rgba(44, 62, 80, 0.1);
     text-align: center;
 }
-.login-logo { margin-bottom: 24px; }
+.login-logo { margin-bottom: 28px; }
 .login-logo img {
-    width: 100px; height: 100px;
-    margin-bottom: 12px;
+    display: block;
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    margin: 0 auto 14px;
 }
 .login-logo h1 {
-    color: var(--primary);
-    font-size: 22px;
+    color: var(--primary-dark);
+    font-size: 20px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    margin-bottom: 6px;
+    letter-spacing: 0.4px;
+    margin: 0 0 6px;
+    line-height: 1.3;
 }
 .login-logo h2 {
-    color: var(--text-primary);
+    color: var(--primary);
     font-size: 15px;
     font-weight: 600;
-    margin-bottom: 10px;
+    margin: 0 0 12px;
+    line-height: 1.4;
 }
 .login-logo p, .login-logo .badge-label {
     display: inline-block;
-    background-color: rgba(52,152,219,0.1);
-    color: var(--primary);
-    padding: 5px 16px;
+    background-color: var(--primary-light);
+    color: var(--primary-hover);
+    padding: 5px 14px;
     border-radius: var(--radius-full);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
 }
-.login-card .form-group { text-align: left; margin-bottom: 18px; }
-.login-card .form-label { color: var(--text-secondary); }
+.login-card form {
+    width: 100%;
+    text-align: left;
+}
+.login-card .form-group {
+    text-align: left;
+    margin-bottom: 18px;
+}
+.login-card .form-label {
+    color: var(--text-primary);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
 .login-card .form-input {
-    padding: 13px 14px;
-    font-size: 15px;
+    display: block;
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.4;
+    border: 1px solid #d5dce4;
+    border-radius: var(--radius-md);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.login-card .form-input:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: var(--primary-glow);
+}
+.login-password-wrap {
+    position: relative;
+    width: 100%;
+}
+.login-password-wrap .form-input {
+    padding-right: 44px;
+}
+.login-password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+.login-password-toggle:hover {
+    color: var(--text-primary);
+    background-color: rgba(44, 62, 80, 0.06);
+}
+.login-password-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+}
+.login-remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+.login-remember input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--primary);
+    cursor: pointer;
+}
+.login-remember label {
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    margin: 0;
+    user-select: none;
 }
 .login-card .btn-primary {
-    padding: 14px;
-    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-white);
+    border: none;
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.login-card .btn-primary:focus-visible {
+    outline: 2px solid var(--primary-dark);
+    outline-offset: 2px;
+}
+.login-footer {
+    text-align: center;
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border-light);
+    font-size: 12px;
+    color: var(--text-muted);
 }
 
 .login-error {
     background: #ffebee;
     color: #c62828;
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-radius: var(--radius-md);
     font-size: 13px;
     margin-bottom: 18px;
     border: 1px solid #ffcdd2;
     text-align: left;
+}
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 20px 24px;
+        border-radius: var(--radius-lg);
+    }
+    .login-logo h1 { font-size: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .login-card .btn-primary,
+    .login-card .form-input,
+    .login-password-toggle {
+        transition: none;
+    }
+    .login-card .btn-primary:hover {
+        transform: none;
+    }
 }
 
 /* ============================================================

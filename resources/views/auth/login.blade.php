@@ -6,10 +6,10 @@
     <meta name="description" content="Hệ thống Quản trị nội bộ - Trường Cao đẳng Y Hà Nội">
     <title>Đăng nhập — CMS CĐYHN</title>
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
-    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/liquid-glass.css') }}?v={{ filemtime(public_path('css/liquid-glass.css')) }}">
 </head>
 <body>
-    <div class="login-page">
+    <main class="login-page">
         <div class="login-card">
             <div class="login-logo">
                 <img src="{{ asset('logo.png') }}" alt="Logo Trường Cao đẳng Y Hà Nội">
@@ -19,7 +19,7 @@
             </div>
 
             @if ($errors->any())
-                <div class="login-error">
+                <div class="login-error" role="alert">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -37,28 +37,46 @@
 
                 <div class="form-group">
                     <label class="form-label" for="password">Mật khẩu</label>
-                    <input type="password" id="password" name="password" class="form-input"
-                           placeholder="Nhập mật khẩu"
-                           autocomplete="current-password" required>
+                    <div class="login-password-wrap">
+                        <input type="password" id="password" name="password" class="form-input"
+                               placeholder="Nhập mật khẩu"
+                               autocomplete="current-password" required>
+                        <button type="button" class="login-password-toggle" id="togglePassword"
+                                aria-label="Hiện hoặc ẩn mật khẩu" title="Hiện/ẩn mật khẩu">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
 
-                <div class="form-group" style="display:flex;align-items:center;gap:8px;">
-                    <input type="checkbox" id="remember" name="remember" value="1"
-                           style="width:16px;height:16px;accent-color:var(--primary);">
-                    <label for="remember" style="font-size:13px;color:var(--text-muted);cursor:pointer;margin-bottom:0;">
-                        Ghi nhớ đăng nhập
-                    </label>
+                <div class="login-remember">
+                    <input type="checkbox" id="remember" name="remember" value="1">
+                    <label for="remember">Ghi nhớ đăng nhập</label>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block btn-lg" style="margin-top:8px;">
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
                     Đăng nhập
                 </button>
             </form>
 
-            <div style="text-align:center;margin-top:24px;font-size:12px;color:var(--text-muted);">
+            <div class="login-footer">
                 © {{ date('Y') }} Trường Cao đẳng Y Hà Nội — Hanoi Medical College
             </div>
         </div>
-    </div>
+    </main>
+    <script>
+        (function () {
+            var btn = document.getElementById('togglePassword');
+            var input = document.getElementById('password');
+            if (!btn || !input) return;
+            btn.addEventListener('click', function () {
+                var isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+            });
+        })();
+    </script>
 </body>
 </html>

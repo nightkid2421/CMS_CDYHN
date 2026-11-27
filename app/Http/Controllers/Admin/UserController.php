@@ -128,7 +128,7 @@ class UserController extends Controller
      */
     public function show(User $user)
     {
-        $user->load(['roles', 'modules.groups', 'moduleGroups', 'campuses']);
+        $user->load(['roles', 'modules.groups', 'moduleGroups']);
         $recentActivity = AuditLog::where('user_id', $user->id)
             ->orderByDesc('created_at')->limit(20)->get();
 

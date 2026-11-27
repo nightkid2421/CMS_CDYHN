@@ -12,8 +12,8 @@ class StaffDocumentController extends Controller
     {
         $query = StaffDocument::with(['staff', 'creator'])->orderByDesc('issue_date');
         if ($staffId = $request->input('staff_id')) { $query->where('staff_id', $staffId); }
-        $documents = $query->paginate(20)->withQueryString();
-        return view('tchc-hssv.to-chuc.documents.index', compact('documents'));
+        $staffDocs = $query->paginate(20)->withQueryString();
+        return view('tchc-hssv.to-chuc.documents.index', compact('staffDocs'));
     }
 
     public function create(Request $request)

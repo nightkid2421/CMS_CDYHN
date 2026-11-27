@@ -142,11 +142,12 @@
 {{-- Bảng dữ liệu chuẩn HSSV --}}
 <div class="card p-0" style="overflow:hidden;">
     <div style="overflow-x:auto;">
-        <table class="data-table" style="min-width:1150px;">
+        <table class="data-table" style="min-width:1250px;">
             <thead>
                 <tr>
                     <th style="width:90px;">Mã HS</th>
                     <th style="width:180px;">Họ và tên</th>
+                    <th style="width:130px;">Số CCCD</th>
                     <th style="width:70px;">Giới tính</th>
                     <th style="width:95px;">Ngày sinh</th>
                     <th>Hộ khẩu thường trú (Xóm, Xã, Tỉnh)</th>
@@ -165,13 +166,28 @@
                         {{ $s->student_code }}
                     </td>
                     <td>
-                        <div style="font-weight:600;color:var(--text-main);">{{ $s->full_name }}</div>
+                        <div style="font-weight:600;color:var(--text-main);">
+                            <a href="{{ route('tchc-hssv.hssv.students.show', $s) }}" style="text-decoration:none;color:inherit;">{{ $s->full_name }}</a>
+                        </div>
                         <div style="font-size:11px;color:var(--text-muted);">
                             Dân tộc: {{ $s->ethnicity ?: 'Kinh' }} 
                             @if($s->priority_object)
                             · <span class="badge bg-light text-dark" style="font-size:10px;padding:2px 5px;">{{ $s->priority_object }}</span>
                             @endif
                         </div>
+                    </td>
+                    <td>
+                        @if($s->id_number)
+                            <div style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--primary);">
+                                <i class="fa-solid fa-id-card me-1 text-primary"></i>{{ $s->id_number }}
+                            </div>
+                        @elseif($s->doc_id_card == '1')
+                            <span class="badge" style="background:#E8F5E9;color:#2E7D32;font-size:10px;padding:3px 6px;" title="Đã nộp bản photo CCCD trong hồ sơ">
+                                <i class="fa-solid fa-check me-1"></i>Đã nộp bản sao
+                            </span>
+                        @else
+                            <span style="color:var(--text-muted);font-size:12px;">—</span>
+                        @endif
                     </td>
                     <td>
                         @if($s->gender === 'male')

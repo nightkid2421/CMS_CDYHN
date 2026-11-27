@@ -19,8 +19,8 @@
 /storage/logs/*
 !/storage/logs/.gitignore
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
 .phpunit.result.cache
 npm-debug.log
 yarn-error.log
@@ -38,5 +38,9 @@ __MACOSX/
 *.bat
 *.xls
 *.xlsx
+*.sql
+k25_students_parsed.json
+master_k25_k26_update.json
 CMS_CDYHN/
+.vercel
 

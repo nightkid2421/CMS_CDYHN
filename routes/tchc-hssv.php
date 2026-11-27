@@ -35,7 +35,7 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
     // ============================================================
     // NHÓM A — TỔ CHỨC HÀNH CHÍNH
     // ============================================================
-    Route::prefix('to-chuc')->name('tchc.')->group(function () {
+    Route::prefix('to-chuc')->name('tchc.')->middleware('module:TCHC,TCHC_HSSV')->group(function () {
 
         // Cơ cấu tổ chức (TCHC-01)
         Route::resource('co-cau', OrganizationController::class)
@@ -102,7 +102,7 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
     // ============================================================
     // NHÓM B — HỌC SINH - SINH VIÊN
     // ============================================================
-    Route::prefix('hssv')->name('hssv.')->group(function () {
+    Route::prefix('hssv')->name('hssv.')->middleware('module:HSSV,TCHC_HSSV')->group(function () {
 
         // Dashboard HSSV
         Route::get('/', [HssvDashboardController::class, 'index'])->name('dashboard');
@@ -191,7 +191,7 @@ Route::prefix('tchc-hssv')->name('tchc-hssv.')->middleware('module:TCHC_HSSV,TCH
     // ============================================================
     // NHÓM C — CÔNG VĂN - VĂN THƯ
     // ============================================================
-    Route::prefix('cong-van')->name('congvan.')->group(function () {
+    Route::prefix('cong-van')->name('congvan.')->middleware('module:TCHC,TCHC_HSSV')->group(function () {
 
         // Công văn đến (CV-01)
         Route::resource('den', DocumentIncomingController::class)

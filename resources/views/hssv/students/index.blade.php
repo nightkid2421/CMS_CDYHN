@@ -96,6 +96,7 @@
                 <tr>
                     <th>MSSV</th>
                     <th>Họ và tên</th>
+                    <th>Số CCCD</th>
                     <th>Lớp</th>
                     <th>Khóa</th>
                     <th>Giới tính</th>
@@ -115,6 +116,17 @@
                         <a href="{{ route('tchc-hssv.hssv.students.show', $s) }}" style="text-decoration:none;color:inherit;">
                             {{ $s->full_name }}
                         </a>
+                    </td>
+                    <td>
+                        @if($s->id_number)
+                            <span class="font-monospace fw-bold text-primary" style="font-size:12px;">{{ $s->id_number }}</span>
+                        @elseif($s->doc_id_card == '1')
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1" style="font-size:10px;">
+                                <i class="fa-solid fa-check me-1"></i>Đã nộp bản sao
+                            </span>
+                        @else
+                            <span class="text-muted">—</span>
+                        @endif
                     </td>
                     <td>
                         @if($s->studentClass)

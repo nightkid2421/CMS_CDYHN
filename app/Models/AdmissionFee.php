@@ -58,6 +58,27 @@ class AdmissionFee extends Model
         'total_paid' => 'decimal:2',
     ];
 
+    public function getOtherFeesPaidAtAttribute()
+    {
+        return $this->attributes['other_fee_paid_at'] ?? null;
+    }
+
+    public function getTuitionAmountAttribute()
+    {
+        return $this->attributes['tuition_fee'] ?? 0;
+    }
+
+    public function getOtherFeesAmountAttribute()
+    {
+        return (float)($this->attributes['material_fee'] ?? 0)
+            + (float)($this->attributes['admission_fee'] ?? 0)
+            + (float)($this->attributes['student_card_fee'] ?? 0)
+            + (float)($this->attributes['health_check_fee'] ?? 0)
+            + (float)($this->attributes['practice_uniform_fee'] ?? 0)
+            + (float)($this->attributes['uniform_fee'] ?? 0)
+            + (float)($this->attributes['insurance_fee'] ?? 0);
+    }
+
     public function candidate()
     {
         return $this->belongsTo(AdmissionCandidate::class, 'candidate_id');
